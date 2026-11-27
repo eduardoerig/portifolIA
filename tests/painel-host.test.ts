@@ -16,6 +16,17 @@ describe("painel só atende no próprio computador", () => {
     for (const h of ["192.168.0.10:3000", "evil.com", "localhost.evil.com:3000", "", null]) expect(isLocalHost(h), String(h)).toBe(false);
   });
 
+  it("no Codespaces aceita o endereço encaminhado do próprio codespace, e só ele", () => {
+    expect(isLocalHost("ana-abc123-3000.app.github.dev")).toBe(false);
+    vi.stubEnv("CODESPACE_NAME", "ana-abc123");
+    vi.stubEnv("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN", "app.github.dev");
+    expect(isLocalHost("ana-abc123-3000.app.github.dev")).toBe(true);
+    expect(isLocalHost("ana-abc123-3100.app.github.dev")).toBe(true);
+    for (const h of ["evil.app.github.dev", "ana-abc123-3000.app.github.dev.evil.com", "outro-3000.app.github.dev", "ana-abc123-x.app.github.dev"]) {
+      expect(isLocalHost(h), h).toBe(false);
+    }
+  });
+
   it("o envio de arquivo recusa pedido que não vem de localhost (rede local, DNS rebinding)", async () => {
     vi.stubEnv("PAINEL", "1");
     const req = new Request("http://192.168.0.10:3000/painel-api/upload/x", {

@@ -5,7 +5,11 @@ import type { NextConfig } from "next";
 // - `npm run build`: site estático em out/, sem nada do painel, pronto para o GitHub Pages.
 export function nextConfigFor(env: Record<string, string | undefined>): NextConfig {
   const painel = env.PAINEL === "1";
+  // No Codespaces o painel abre por <codespace>-<porta>.app.github.dev: as ações do painel precisam aceitar esse endereço.
+  const codespace = env.CODESPACE_NAME && env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN;
+  const forwarded = codespace ? [`${env.CODESPACE_NAME}-${env.PORT || 3000}.${env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`] : null;
   return {
+    ...(painel && forwarded ? { experimental: { serverActions: { allowedOrigins: forwarded } } } : {}),
     ...(painel ? {} : { output: "export" as const }),
     pageExtensions: painel ? ["painel.tsx", "painel.ts", "tsx", "ts"] : ["tsx", "ts"],
     // Subcaminho do site (ex.: /portifolIA), definido pelo workflow de publicação.

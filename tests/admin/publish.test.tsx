@@ -4,7 +4,7 @@ import { AdminStatusProvider, useAdminStatus } from "@/components/admin/AdminSta
 import PublishButton from "@/components/admin/PublishButton";
 import Toast from "@/components/admin/Toast";
 
-vi.mock("@/app/(admin)/admin/actions", () => ({ publishState: vi.fn(), publishNow: vi.fn() }));
+vi.mock("@/app/(admin)/admin/actions", () => ({ publishState: vi.fn(), publishNow: vi.fn(), backupDraft: vi.fn() }));
 afterEach(cleanup);
 
 const info = { siteUrl: "https://ana.github.io/", actionsUrl: "https://github.com/ana/ana.github.io/actions", codespace: false };
@@ -64,5 +64,24 @@ describe("botão Publicar", () => {
     ui({ getState: state(1), doPublish: vi.fn(async () => ({ ok: false as const, reason, ...info })) });
     fireEvent.click(await screen.findByRole("button", { name: /Publicar.*1/ }));
     expect((await screen.findByRole("alert")).textContent).toMatch(text);
+  });
+
+  it("no Codespaces guarda cópia de segurança a cada 10 min enquanto há mudança; fora dele, não", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const backup = vi.fn(async () => "saved" as const);
+      ui({ getState: vi.fn(async () => ({ pending: 2, ...info, codespace: true })), doPublish: vi.fn(), backup });
+      await screen.findByRole("button", { name: /Publicar.*2/ });
+      await act(async () => void vi.advanceTimersByTime(10 * 60_000));
+      expect(backup).toHaveBeenCalledTimes(1);
+      cleanup();
+      const none = vi.fn(async () => "saved" as const);
+      ui({ getState: state(2), doPublish: vi.fn(), backup: none });
+      await screen.findByRole("button", { name: /Publicar.*2/ });
+      await act(async () => void vi.advanceTimersByTime(10 * 60_000));
+      expect(none).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

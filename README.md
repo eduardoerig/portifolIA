@@ -9,12 +9,23 @@ Seu portfólio e seu currículo em PDF, no ar de graça, sem escrever código.
 
 ## Como ter o seu
 
-1. Clique em **Use this template** e crie o repositório com o nome `seu-usuario.github.io`. Com esse nome, o site fica em `https://seu-usuario.github.io`. Com outro nome, ele fica em `https://seu-usuario.github.io/nome-do-repositorio`.
+1. Clique em **Use this template → Create a new repository** e dê o nome `seu-usuario.github.io`. Assim o site fica em `https://seu-usuario.github.io`. Com outro nome, ele fica em `https://seu-usuario.github.io/nome-do-repositorio`.
 2. No repositório novo, vá em **Settings → Pages** e, em *Source*, escolha **GitHub Actions**.
-3. Abra o painel (veja abaixo) e troque o conteúdo de exemplo pelo seu.
-4. Envie as mudanças para a branch `main`. Em um ou dois minutos o site está no ar.
+3. Abra o painel: **Code → Codespaces → Create codespace on main**. Em um ou dois minutos o painel abre sozinho numa aba nova. É de graça dentro da cota mensal do GitHub, e você não instala nada.
+4. Troque o conteúdo de exemplo pelo seu. Tudo salva sozinho.
+5. Clique em **Publicar**. Em um ou dois minutos o site está no ar.
 
-## O painel
+Quer só experimentar o painel antes? [Abra o painel de exemplo no Codespaces](https://codespaces.new/eduardoerig/portifolIA?quickstart=1). Ali dá para mexer à vontade, mas só a sua cópia pode publicar.
+
+### Cópia de segurança
+
+O GitHub apaga um codespace parado há 30 dias, mesmo que haja mudanças não publicadas. Por isso, enquanto você edita sem publicar, o painel guarda uma cópia na branch `rascunho` a cada 10 minutos.
+
+Para recuperar uma cópia:
+1. No GitHub, abra a branch `rascunho`.
+2. Crie um pull request para a `main` e faça o merge. O site publica em seguida.
+
+## No seu computador (opcional)
 
 Você precisa do [Node.js 22](https://nodejs.org) e do [git](https://git-scm.com).
 
@@ -25,21 +36,13 @@ npm install
 npm run painel
 ```
 
-O painel abre em [http://localhost:3000/admin](http://localhost:3000/admin), e o site em [http://localhost:3000](http://localhost:3000).
+O painel abre em [http://localhost:3000/admin](http://localhost:3000/admin), e o botão **Publicar** funciona igual.
 
-Tudo o que você edita é gravado em dois lugares:
-- `conteudo/conteudo.json`: os textos;
-- `public/uploads/`: as imagens.
+Na primeira vez, o git pede para você entrar no GitHub:
+- **no Windows,** a janela de login abre sozinha;
+- **nos outros sistemas,** use o [GitHub CLI](https://cli.github.com) e rode `gh auth login`.
 
-Para publicar, envie essas mudanças:
-
-```bash
-git add conteudo public/uploads
-git commit -m "Atualiza meu portfólio"
-git push
-```
-
-O painel só existe no seu computador e não vai para o site publicado, por isso não tem senha.
+O painel só atende o seu próprio computador (ou o seu codespace) e não vai para o site publicado, por isso não tem senha. Tudo o que você edita fica em `conteudo/conteudo.json` e `public/uploads/`.
 
 ## Comandos
 

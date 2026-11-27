@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { publishNow, publishState } from "@/app/(admin)/admin/actions";
+import { backupDraft, publishNow, publishState } from "@/app/(admin)/admin/actions";
 import { useAdminStatus } from "./AdminStatus";
 
 type Info = { siteUrl: string | null; actionsUrl: string | null; codespace: boolean };
@@ -9,6 +9,8 @@ type Failure = "nothing" | "auth" | "forbidden" | "behind" | "error";
 type Result = ({ ok: true; files: number } | { ok: false; reason: Failure; detail?: string }) & Info;
 
 const REFRESH_MS = 30_000;
+// O GitHub apaga codespace parado em 30 dias mesmo com mudança não publicada: guarda uma cópia na branch "rascunho".
+const BACKUP_MS = 10 * 60_000;
 
 function failureText(reason: Failure | "saving", codespace: boolean): string {
   switch (reason) {
@@ -35,17 +37,23 @@ function failureText(reason: Failure | "saving", codespace: boolean): string {
 export default function PublishButton({
   getState = publishState,
   doPublish = publishNow as () => Promise<Result>,
+  backup = backupDraft,
 }: {
   getState?: () => Promise<{ pending: number } & Info>;
   doPublish?: () => Promise<Result>;
+  backup?: () => Promise<unknown>;
 }) {
   const { leave, notify, dirty } = useAdminStatus();
   const [pending, setPending] = useState<number | null>(null);
+  const [codespace, setCodespace] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
-    getState().then((s) => setPending(s.pending), () => undefined);
+    getState().then((s) => {
+      setPending(s.pending);
+      setCodespace(s.codespace);
+    }, () => undefined);
   }, [getState]);
 
   // Atualiza ao abrir, depois de cada salvamento (dirty volta a false), ao voltar para a aba e a cada 30 s.
@@ -60,6 +68,13 @@ export default function PublishButton({
       window.removeEventListener("focus", refresh);
     };
   }, [refresh]);
+
+  const hasChanges = (pending ?? 0) > 0;
+  useEffect(() => {
+    if (!codespace || !hasChanges) return;
+    const id = setInterval(() => void backup().catch(() => undefined), BACKUP_MS);
+    return () => clearInterval(id);
+  }, [codespace, hasChanges, backup]);
 
   async function run() {
     setBusy(true);

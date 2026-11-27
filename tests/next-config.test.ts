@@ -18,5 +18,11 @@ describe("dois modos do Next", () => {
     const c = nextConfigFor({ PAINEL: "1" });
     expect(c.output).toBeUndefined();
     expect(c.pageExtensions).toEqual(["painel.tsx", "painel.ts", "tsx", "ts"]);
+    expect(c.experimental?.serverActions?.allowedOrigins).toBeUndefined();
+  });
+
+  it("painel no Codespaces aceita as ações vindas do endereço encaminhado", () => {
+    const c = nextConfigFor({ PAINEL: "1", CODESPACE_NAME: "ana-abc", GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: "app.github.dev" });
+    expect(c.experimental?.serverActions?.allowedOrigins).toEqual(["ana-abc-3000.app.github.dev"]);
   });
 });
