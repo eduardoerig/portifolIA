@@ -1,0 +1,110 @@
+// @vitest-environment node
+// Repositórios de verdade numa pasta temporária: um "remoto" (bare) e o clone onde o painel roda.
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { classifyPushError, pendingChanges, publish, saveDraftBranch, siteInfo } from "@/lib/git";
+
+const ID = ["-c", "user.name=Teste", "-c", "user.email=teste@exemplo.com"];
+let root: string, remote: string, work: string;
+const git = (cwd: string, ...args: string[]) => execFileSync("git", [...ID, ...args], { cwd, encoding: "utf8" }).trim();
+const write = (rel: string, text: string) => {
+  mkdirSync(join(work, rel, ".."), { recursive: true });
+  writeFileSync(join(work, rel), text);
+};
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "portifolia-git-"));
+  remote = join(root, "remote.git");
+  work = join(root, "work");
+  git(root, "init", "-q", "--bare", "-b", "main", remote);
+  git(root, "clone", "-q", remote, work);
+  git(work, "config", "user.name", "Teste");
+  git(work, "config", "user.email", "teste@exemplo.com");
+  write("conteudo/conteudo.json", "{}\n");
+  write("README.md", "x\n");
+  git(work, "add", "-A");
+  git(work, "commit", "-qm", "inicio");
+  git(work, "push", "-q", "origin", "main");
+});
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+describe("publicar", () => {
+  it("sem mudanças não cria commit", async () => {
+    const head = git(work, "rev-parse", "HEAD");
+    expect(await pendingChanges(work)).toEqual([]);
+    expect(await publish("Atualiza", work)).toEqual({ ok: false, reason: "nothing" });
+    expect(git(work, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("leva só conteudo/ e public/uploads/, e o remoto recebe", async () => {
+    write("conteudo/conteudo.json", '{"a":1}\n');
+    write("public/uploads/0b1e7f5c-1d2a-4c3b-9e8f-7a6b5c4d3e2f.png", "png");
+    write("README.md", "mexido\n");
+    expect((await pendingChanges(work)).sort()).toEqual(["conteudo/conteudo.json", "public/uploads/0b1e7f5c-1d2a-4c3b-9e8f-7a6b5c4d3e2f.png"]);
+    expect(await publish("Atualiza", work)).toEqual({ ok: true, files: 2 });
+    expect(git(remote, "show", "main:conteudo/conteudo.json")).toBe('{"a":1}');
+    expect(git(work, "show", "--name-only", "--format=", "HEAD").split("\n").sort()).toEqual([
+      "conteudo/conteudo.json",
+      "public/uploads/0b1e7f5c-1d2a-4c3b-9e8f-7a6b5c4d3e2f.png",
+    ]);
+    expect(git(work, "status", "--porcelain")).toBe("M README.md");
+  });
+
+  it("remoto à frente: avisa e mantém o commit local", async () => {
+    const other = join(root, "other");
+    git(root, "clone", "-q", remote, other);
+    writeFileSync(join(other, "README.md"), "outro\n");
+    git(other, "commit", "-qam", "outro");
+    git(other, "push", "-q", "origin", "main");
+    write("conteudo/conteudo.json", '{"b":2}\n');
+    const r = await publish("Atualiza", work);
+    expect(r).toMatchObject({ ok: false, reason: "behind" });
+    expect(git(work, "log", "-1", "--format=%s")).toBe("Atualiza");
+  });
+
+  it("classifica os erros de push", () => {
+    expect(classifyPushError("fatal: Authentication failed for 'https://github.com/a/b.git/'")).toBe("auth");
+    expect(classifyPushError("fatal: could not read Username for 'https://github.com': terminal prompts disabled")).toBe("auth");
+    expect(classifyPushError("remote: Permission to a/b.git denied to c.\nfatal: unable to access ... 403")).toBe("forbidden");
+    expect(classifyPushError(" ! [rejected]        main -> main (fetch first)")).toBe("behind");
+    expect(classifyPushError(" ! [rejected] main -> main (non-fast-forward)")).toBe("behind");
+    expect(classifyPushError("algo estranho")).toBe("error");
+  });
+});
+
+describe("endereço do site", () => {
+  it("usuario.github.io fica na raiz; outro nome fica no subcaminho", async () => {
+    git(work, "remote", "set-url", "origin", "https://github.com/ana/ana.github.io.git");
+    expect(await siteInfo(work)).toEqual({
+      repo: "ana/ana.github.io",
+      siteUrl: "https://ana.github.io/",
+      actionsUrl: "https://github.com/ana/ana.github.io/actions",
+    });
+    git(work, "remote", "set-url", "origin", "git@github.com:Ana/Portfolio.git");
+    expect((await siteInfo(work)).siteUrl).toBe("https://ana.github.io/Portfolio/");
+    git(work, "remote", "set-url", "origin", "https://exemplo.com/x.git");
+    expect(await siteInfo(work)).toEqual({ repo: null, siteUrl: null, actionsUrl: null });
+  });
+});
+
+describe("cópia de segurança na branch rascunho", () => {
+  it("guarda o que mudou sem mexer na branch, no índice nem nos arquivos", async () => {
+    write("conteudo/conteudo.json", '{"c":3}\n');
+    git(work, "add", "README.md");
+    const before = [git(work, "rev-parse", "HEAD"), git(work, "branch", "--show-current"), git(work, "status", "--porcelain")];
+    expect(await saveDraftBranch(work)).toBe("saved");
+    expect([git(work, "rev-parse", "HEAD"), git(work, "branch", "--show-current"), git(work, "status", "--porcelain")]).toEqual(before);
+    expect(git(remote, "show", "rascunho:conteudo/conteudo.json")).toBe('{"c":3}');
+    // segunda cópia empilha sobre a primeira
+    write("conteudo/conteudo.json", '{"c":4}\n');
+    expect(await saveDraftBranch(work)).toBe("saved");
+    expect(git(remote, "rev-list", "--count", "rascunho")).toBe("3");
+  });
+
+  it("sem mudanças não envia nada", async () => {
+    expect(await saveDraftBranch(work)).toBe("nothing");
+  });
+});
