@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "profile": {
+    "id": 1,
+    "name": "Ana Exemplo",
+    "role": "Desenvolvedora Full Stack",
+    "roleEn": "Full Stack Developer",
+    "summary": "Desenvolvo aplicações web de ponta a ponta, do banco de dados à interface. Gosto de transformar processos manuais em sistemas simples de usar e procuro uma equipe onde possa crescer junto com o produto.",
+    "summaryEn": "I build web applications end to end, from the database to the interface. I enjoy turning manual processes into systems that are simple to use, and I'm looking for a team where I can grow with the product.",
+    "openToWork": true,
+    "email": "ana@exemplo.com",
+    "githubUrl": "https://github.com/ana-exemplo",
+    "linkedinUrl": "https://www.linkedin.com/in/ana-exemplo",
+    "photoPath": null,
+    "fullName": "Ana Exemplo da Silva",
+    "location": "São Paulo, SP",
+    "locationEn": "São Paulo, Brazil",
+    "phone": null,
+    "cvClosing": "Disponível para começar **imediatamente**, presencial ou remoto.",
+    "cvClosingEn": "Available to start **immediately**, on-site or remote."
+  },
+  "projects": [
+    {
+      "id": 1,
+      "title": "Agenda de consultas",
+      "titleEn": "Appointment scheduler",
+      "description": "Sistema de agendamento para uma clínica: pacientes marcam pelo celular e a recepção vê a agenda do dia em tempo real.",
+      "descriptionEn": "Scheduling system for a clinic: patients book from their phones and the front desk sees the day's agenda in real time.",
+      "stack": [
+        "TypeScript",
+        "React",
+        "Node.js",
+        "PostgreSQL"
+      ],
+      "stackEn": null,
+      "url": "https://github.com/ana-exemplo/agenda",
+      "imagePath": "3f8a2c1e-6b4d-4e9a-8c7b-1d2e3f4a5b6c.png",
+      "metric": "−60% de ligações para marcar consulta",
+      "metricEn": "−60% booking phone calls",
+      "order": 0,
+      "visible": true
+    },
+    {
+      "id": 2,
+      "title": "Painel de vendas",
+      "titleEn": "Sales dashboard",
+      "description": "Painel que junta as vendas da loja física e do site num lugar só, com metas por vendedor e alertas de estoque baixo.",
+      "descriptionEn": "Dashboard that brings in-store and online sales together, with per-seller goals and low-stock alerts.",
+      "stack": [
+        "Next.js",
+        "Tailwind CSS",
+        "SQLite"
+      ],
+      "stackEn": null,
+      "url": "https://github.com/ana-exemplo/vendas",
+      "imagePath": "7c1d9e2a-3b5f-4a8c-9d6e-2f1a0b9c8d7e.png",
+      "metric": "Relatório mensal de 2 dias para 5 minutos",
+      "metricEn": "Monthly report from 2 days to 5 minutes",
+      "order": 1,
+      "visible": true
+    },
+    {
+      "id": 3,
+      "title": "Bot de pedidos",
+      "titleEn": "Ordering bot",
+      "description": "Assistente de mensagens que recebe pedidos de uma lanchonete, confirma o endereço e envia para a cozinha.",
+      "descriptionEn": "Messaging assistant that takes orders for a snack bar, confirms the address and sends them to the kitchen.",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "Redis"
+      ],
+      "stackEn": null,
+      "url": null,
+      "imagePath": "a2b4c6d8-e0f1-4a3b-8c5d-6e7f8a9b0c1d.png",
+      "metric": null,
+      "metricEn": null,
+      "order": 2,
+      "visible": true
+    }
+  ],
+  "experiences": [
+    {
+      "id": 1,
+      "role": "Desenvolvedora Full Stack",
+      "roleEn": "Full Stack Developer",
+      "company": "Empresa Exemplo",
+      "location": "São Paulo, SP · híbrido",
+      "locationEn": "São Paulo, Brazil · hybrid",
+      "period": "2023 – atual",
+      "periodEn": "2023 – present",
+      "bullets": [
+        "Criei o portal do cliente usado por 3 mil empresas, com login único e emissão de boletos.",
+        "Reduzi o tempo de carregamento das telas principais em 40% com cache e consultas otimizadas.",
+        "Acompanho duas pessoas estagiárias em revisões de código semanais."
+      ],
+      "bulletsEn": [
+        "Built the customer portal used by 3,000 companies, with single sign-on and invoice issuing.",
+        "Cut load time of the main screens by 40% with caching and optimized queries.",
+        "Mentor two interns through weekly code reviews."
+      ],
+      "current": true,
+      "order": 0,
+      "visible": true
+    },
+    {
+      "id": 2,
+      "role": "Estagiária de Desenvolvimento",
+      "roleEn": "Software Development Intern",
+      "company": "Agência Modelo",
+      "location": "Campinas, SP",
+      "locationEn": "Campinas, Brazil",
+      "period": "2022 – 2023",
+      "periodEn": "2022 – 2023",
+      "bullets": [
+        "Desenvolvi sites institucionais para 12 clientes, do layout à publicação.",
+        "Automatizei o envio de relatórios semanais, que antes era feito à mão."
+      ],
+      "bulletsEn": [
+        "Developed corporate websites for 12 clients, from layout to launch.",
+        "Automated the weekly reports that used to be sent by hand."
+      ],
+      "current": false,
+      "order": 1,
+      "visible": true
+    }
+  ],
+  "skills": [
+    {
+      "id": 1,
+      "name": "TypeScript",
+      "nameEn": null,
+      "group": "Linguagens",
+      "groupEn": "Languages",
+      "level": null,
+      "order": 0,
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Python",
+      "nameEn": null,
+      "group": "Linguagens",
+      "groupEn": "Languages",
+      "level": "intermediate",
+      "order": 1,
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "React",
+      "nameEn": null,
+      "group": "Front-end",
+      "groupEn": "Front-end",
+      "level": null,
+      "order": 2,
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Next.js",
+      "nameEn": null,
+      "group": "Front-end",
+      "groupEn": "Front-end",
+      "level": null,
+      "order": 3,
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Tailwind CSS",
+      "nameEn": null,
+      "group": "Front-end",
+      "groupEn": "Front-end",
+      "level": null,
+      "order": 4,
+      "visible": true
+    },
+    {
+      "id": 6,
+      "name": "Node.js",
+      "nameEn": null,
+      "group": "Back-end",
+      "groupEn": "Back-end",
+      "level": null,
+      "order": 5,
+      "visible": true
+    },
+    {
+      "id": 7,
+      "name": "PostgreSQL",
+      "nameEn": null,
+      "group": "Back-end",
+      "groupEn": "Back-end",
+      "level": "intermediate",
+      "order": 6,
+      "visible": true
+    },
+    {
+      "id": 8,
+      "name": "Docker",
+      "nameEn": null,
+      "group": "Ferramentas",
+      "groupEn": "Tools",
+      "level": "learning",
+      "order": 7,
+      "visible": true
+    }
+  ],
+  "education": [
+    {
+      "id": 1,
+      "course": "Análise e Desenvolvimento de Sistemas",
+      "courseEn": "Systems Analysis and Development",
+      "school": "Faculdade Exemplo",
+      "period": "2021 – 2023",
+      "periodEn": "2021 – 2023",
+      "note": null,
+      "noteEn": null,
+      "order": 0,
+      "visible": true
+    }
+  ],
+  "languages": [
+    {
+      "id": 1,
+      "name": "Português",
+      "nameEn": "Portuguese",
+      "level": "Nativo",
+      "levelEn": "Native",
+      "proficiency": 5,
+      "order": 0,
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Inglês",
+      "nameEn": "English",
+      "level": "Intermediário: leitura técnica e reuniões",
+      "levelEn": "Intermediate: technical reading and meetings",
+      "proficiency": 3,
+      "order": 1,
+      "visible": true
+    }
+  ]
+}
