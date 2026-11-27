@@ -71,6 +71,8 @@ describe("publicar", () => {
     expect(classifyPushError("remote: Permission to a/b.git denied to c.\nfatal: unable to access ... 403")).toBe("forbidden");
     expect(classifyPushError(" ! [rejected]        main -> main (fetch first)")).toBe("behind");
     expect(classifyPushError(" ! [rejected] main -> main (non-fast-forward)")).toBe("behind");
+    expect(classifyPushError("fatal: 'origin' does not appear to be a git repository")).toBe("noremote");
+    expect(classifyPushError("fatal: No configured push destination.")).toBe("noremote");
     expect(classifyPushError("algo estranho")).toBe("error");
   });
 });

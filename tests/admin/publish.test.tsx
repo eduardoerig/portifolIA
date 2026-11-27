@@ -60,6 +60,7 @@ describe("botão Publicar", () => {
     ["auth", /gh auth login/],
     ["nothing", /Nada novo para publicar/],
     ["error", /continuam aqui/],
+    ["noremote", /ainda não está ligado a um repositório/],
   ] as const)("falha %s mostra a explicação certa", async (reason, text) => {
     ui({ getState: state(1), doPublish: vi.fn(async () => ({ ok: false as const, reason, ...info })) });
     fireEvent.click(await screen.findByRole("button", { name: /Publicar.*1/ }));

@@ -51,9 +51,10 @@ export async function pendingChanges(cwd = process.cwd()): Promise<string[]> {
   return files;
 }
 
-export type PushFailure = "auth" | "forbidden" | "behind" | "error";
+export type PushFailure = "auth" | "forbidden" | "behind" | "noremote" | "error";
 
 export function classifyPushError(text: string): PushFailure {
+  if (/does not appear to be a git repository|no configured push destination/i.test(text)) return "noremote";
   if (/\[rejected\]|non-fast-forward|fetch first/i.test(text)) return "behind";
   if (/permission to .* denied|\b403\b|denied to/i.test(text)) return "forbidden";
   if (/authentication failed|could not read username|terminal prompts disabled|invalid username or password|\b401\b/i.test(text)) return "auth";

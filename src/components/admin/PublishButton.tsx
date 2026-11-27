@@ -5,7 +5,7 @@ import { backupDraft, publishNow, publishState } from "@/app/(admin)/admin/actio
 import { useAdminStatus } from "./AdminStatus";
 
 type Info = { siteUrl: string | null; actionsUrl: string | null; codespace: boolean };
-type Failure = "nothing" | "auth" | "forbidden" | "behind" | "error";
+type Failure = "nothing" | "auth" | "forbidden" | "behind" | "noremote" | "error";
 type Result = ({ ok: true; files: number } | { ok: false; reason: Failure; detail?: string }) & Info;
 
 const REFRESH_MS = 30_000;
@@ -18,6 +18,10 @@ function failureText(reason: Failure | "saving", codespace: boolean): string {
       return "Nada novo para publicar.";
     case "saving":
       return "A edição aberta não foi salva. Corrija o campo marcado e publique de novo.";
+    case "noremote":
+      return codespace
+        ? "Este painel ainda não está ligado a um repositório seu no GitHub. Crie a sua cópia do modelo com “Use this template” e abra o painel nela; ou, no VS Code, use “Publish Branch” no menu do Git."
+        : "Este painel ainda não está ligado a um repositório no GitHub: falta o remoto “origin” no git desta pasta.";
     case "forbidden":
       return "Sem permissão para publicar neste repositório. Se você abriu o modelo, crie a sua cópia com “Use this template” e abra o painel nela.";
     case "behind":
