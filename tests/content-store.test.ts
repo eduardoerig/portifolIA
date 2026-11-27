@@ -14,6 +14,13 @@ beforeAll(async () => {
 afterAll(() => tmp.cleanup());
 
 describe("conteúdo em arquivo", () => {
+  it("o exemplo já está no formato que o painel grava (a primeira publicação não reescreve o arquivo todo)", async () => {
+    const before = readFileSync(tmp.file, "utf8");
+    const p = await db.profile.findUniqueOrThrow({ where: { id: 1 } });
+    await db.profile.update({ where: { id: 1 }, data: { name: p.name } });
+    expect(readFileSync(tmp.file, "utf8")).toBe(before);
+  });
+
   it("findMany filtra por igualdade e ordena por order, depois id", async () => {
     const rows = await db.project.findMany({ where: { visible: true }, orderBy: ORDER });
     const all = onDisk().projects.filter((p: { visible: boolean }) => p.visible);

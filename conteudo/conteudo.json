@@ -22,6 +22,8 @@
   "projects": [
     {
       "id": 1,
+      "order": 0,
+      "visible": true,
       "title": "Agenda de consultas",
       "titleEn": "Appointment scheduler",
       "description": "Sistema de agendamento para uma clínica: pacientes marcam pelo celular e a recepção vê a agenda do dia em tempo real.",
@@ -36,12 +38,12 @@
       "url": "https://github.com/ana-exemplo/agenda",
       "imagePath": "3f8a2c1e-6b4d-4e9a-8c7b-1d2e3f4a5b6c.png",
       "metric": "−60% de ligações para marcar consulta",
-      "metricEn": "−60% booking phone calls",
-      "order": 0,
-      "visible": true
+      "metricEn": "−60% booking phone calls"
     },
     {
       "id": 2,
+      "order": 1,
+      "visible": true,
       "title": "Painel de vendas",
       "titleEn": "Sales dashboard",
       "description": "Painel que junta as vendas da loja física e do site num lugar só, com metas por vendedor e alertas de estoque baixo.",
@@ -55,12 +57,12 @@
       "url": "https://github.com/ana-exemplo/vendas",
       "imagePath": "7c1d9e2a-3b5f-4a8c-9d6e-2f1a0b9c8d7e.png",
       "metric": "Relatório mensal de 2 dias para 5 minutos",
-      "metricEn": "Monthly report from 2 days to 5 minutes",
-      "order": 1,
-      "visible": true
+      "metricEn": "Monthly report from 2 days to 5 minutes"
     },
     {
       "id": 3,
+      "order": 2,
+      "visible": true,
       "title": "Bot de pedidos",
       "titleEn": "Ordering bot",
       "description": "Assistente de mensagens que recebe pedidos de uma lanchonete, confirma o endereço e envia para a cozinha.",
@@ -74,14 +76,14 @@
       "url": null,
       "imagePath": "a2b4c6d8-e0f1-4a3b-8c5d-6e7f8a9b0c1d.png",
       "metric": null,
-      "metricEn": null,
-      "order": 2,
-      "visible": true
+      "metricEn": null
     }
   ],
   "experiences": [
     {
       "id": 1,
+      "order": 0,
+      "visible": true,
       "role": "Desenvolvedora Full Stack",
       "roleEn": "Full Stack Developer",
       "company": "Empresa Exemplo",
@@ -99,12 +101,12 @@
         "Cut load time of the main screens by 40% with caching and optimized queries.",
         "Mentor two interns through weekly code reviews."
       ],
-      "current": true,
-      "order": 0,
-      "visible": true
+      "current": true
     },
     {
       "id": 2,
+      "order": 1,
+      "visible": true,
       "role": "Estagiária de Desenvolvimento",
       "roleEn": "Software Development Intern",
       "company": "Agência Modelo",
@@ -120,127 +122,125 @@
         "Developed corporate websites for 12 clients, from layout to launch.",
         "Automated the weekly reports that used to be sent by hand."
       ],
-      "current": false,
-      "order": 1,
-      "visible": true
+      "current": false
     }
   ],
   "skills": [
     {
       "id": 1,
+      "order": 0,
+      "visible": true,
       "name": "TypeScript",
       "nameEn": null,
       "group": "Linguagens",
       "groupEn": "Languages",
-      "level": null,
-      "order": 0,
-      "visible": true
+      "level": null
     },
     {
       "id": 2,
+      "order": 1,
+      "visible": true,
       "name": "Python",
       "nameEn": null,
       "group": "Linguagens",
       "groupEn": "Languages",
-      "level": "intermediate",
-      "order": 1,
-      "visible": true
+      "level": "intermediate"
     },
     {
       "id": 3,
+      "order": 2,
+      "visible": true,
       "name": "React",
       "nameEn": null,
       "group": "Front-end",
       "groupEn": "Front-end",
-      "level": null,
-      "order": 2,
-      "visible": true
+      "level": null
     },
     {
       "id": 4,
+      "order": 3,
+      "visible": true,
       "name": "Next.js",
       "nameEn": null,
       "group": "Front-end",
       "groupEn": "Front-end",
-      "level": null,
-      "order": 3,
-      "visible": true
+      "level": null
     },
     {
       "id": 5,
+      "order": 4,
+      "visible": true,
       "name": "Tailwind CSS",
       "nameEn": null,
       "group": "Front-end",
       "groupEn": "Front-end",
-      "level": null,
-      "order": 4,
-      "visible": true
+      "level": null
     },
     {
       "id": 6,
+      "order": 5,
+      "visible": true,
       "name": "Node.js",
       "nameEn": null,
       "group": "Back-end",
       "groupEn": "Back-end",
-      "level": null,
-      "order": 5,
-      "visible": true
+      "level": null
     },
     {
       "id": 7,
+      "order": 6,
+      "visible": true,
       "name": "PostgreSQL",
       "nameEn": null,
       "group": "Back-end",
       "groupEn": "Back-end",
-      "level": "intermediate",
-      "order": 6,
-      "visible": true
+      "level": "intermediate"
     },
     {
       "id": 8,
+      "order": 7,
+      "visible": true,
       "name": "Docker",
       "nameEn": null,
       "group": "Ferramentas",
       "groupEn": "Tools",
-      "level": "learning",
-      "order": 7,
-      "visible": true
+      "level": "learning"
     }
   ],
   "education": [
     {
       "id": 1,
+      "order": 0,
+      "visible": true,
       "course": "Análise e Desenvolvimento de Sistemas",
       "courseEn": "Systems Analysis and Development",
       "school": "Faculdade Exemplo",
       "period": "2021 – 2023",
       "periodEn": "2021 – 2023",
       "note": null,
-      "noteEn": null,
-      "order": 0,
-      "visible": true
+      "noteEn": null
     }
   ],
   "languages": [
     {
       "id": 1,
+      "order": 0,
+      "visible": true,
       "name": "Português",
       "nameEn": "Portuguese",
       "level": "Nativo",
       "levelEn": "Native",
-      "proficiency": 5,
-      "order": 0,
-      "visible": true
+      "proficiency": 5
     },
     {
       "id": 2,
+      "order": 1,
+      "visible": true,
       "name": "Inglês",
       "nameEn": "English",
       "level": "Intermediário: leitura técnica e reuniões",
       "levelEn": "Intermediate: technical reading and meetings",
-      "proficiency": 3,
-      "order": 1,
-      "visible": true
+      "proficiency": 3
     }
   ]
 }
