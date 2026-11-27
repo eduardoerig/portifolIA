@@ -11,7 +11,7 @@ Seu portfólio e seu currículo em PDF, no ar de graça, sem escrever código.
 
 1. Clique em **Use this template → Create a new repository** e dê o nome `seu-usuario.github.io`. Assim o site fica em `https://seu-usuario.github.io`. Com outro nome, ele fica em `https://seu-usuario.github.io/nome-do-repositorio`.
 2. No repositório novo, vá em **Settings → Pages** e, em *Source*, escolha **GitHub Actions**.
-3. Abra o painel: **Code → Codespaces → Create codespace on main**. Em um ou dois minutos o painel abre sozinho numa aba nova. É de graça dentro da cota mensal do GitHub, e você não instala nada.
+3. Abra o painel: **Code → Codespaces → Create codespace on main**. Em um ou dois minutos o painel abre sozinho numa aba nova. É de graça dentro da cota mensal do GitHub, e você não instala nada. Se o VS Code perguntar se você confia nos autores dos arquivos, clique em **Confiar**: os arquivos são os do seu repositório. Se o navegador bloquear a aba nova, abra a aba **Portas** e clique no endereço da porta 3000.
 4. Troque o conteúdo de exemplo pelo seu. Tudo salva sozinho.
 5. Clique em **Publicar**. Em um ou dois minutos o site está no ar.
 
