@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isLocalHost } from "@/lib/painel";
+import { isAllowedRequest, isLocalHost } from "@/lib/painel";
 import { PUT } from "@/app/painel-api/upload/[key]/route.painel";
 
 // Pasta temporária: se a checagem falhar, o arquivo não cai no public/uploads do repositório.
@@ -36,6 +36,14 @@ describe("painel só atende no próprio computador", () => {
     });
     const res = await PUT(req, { params: Promise.resolve({ key: "0b1e7f5c-1d2a-4c3b-9e8f-7a6b5c4d3e2f.png" }) });
     expect(res.status).toBe(403);
+  });
+
+  it("recusa pedido vindo de outro site (o proxy do Codespaces reescreve a origem, mas o navegador marca sec-fetch-site)", () => {
+    expect(isAllowedRequest("localhost:3000", "same-origin")).toBe(true);
+    expect(isAllowedRequest("localhost:3000", null)).toBe(true); // navegador antigo ou chamada sem navegador
+    expect(isAllowedRequest("localhost:3000", "cross-site")).toBe(false);
+    expect(isAllowedRequest("localhost:3000", "same-site")).toBe(false);
+    expect(isAllowedRequest("192.168.0.2:3000", "same-origin")).toBe(false);
   });
 
   it("npm run painel escuta só em 127.0.0.1", async () => {

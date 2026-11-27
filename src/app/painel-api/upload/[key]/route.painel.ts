@@ -1,12 +1,12 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { isStoredKey, validateUpload } from "@/lib/uploads";
 import { headObject, pathOf, uploadsDir } from "@/lib/storage";
-import { isLocalHost } from "@/lib/painel";
+import { isAllowedRequest } from "@/lib/painel";
 
 // Recebe o arquivo do painel e grava em public/uploads. Confere de novo tudo o que o navegador diz:
 // formato da chave, tipo x extensão e tamanho real do que chegou.
 export async function PUT(req: Request, { params }: { params: Promise<{ key: string }> }) {
-  if (!isLocalHost(req.headers.get("host"))) return Response.json({ error: "Painel só abre no próprio computador" }, { status: 403 });
+  if (!isAllowedRequest(req.headers.get("host"), req.headers.get("sec-fetch-site"))) return Response.json({ error: "Painel só abre no próprio computador" }, { status: 403 });
   const { key } = await params;
   if (!isStoredKey(key)) return Response.json({ error: "Arquivo inválido" }, { status: 400 });
   const type = req.headers.get("content-type") ?? "";

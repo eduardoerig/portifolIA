@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { classifyPushError, pendingChanges, publish, saveDraftBranch, siteInfo } from "@/lib/git";
+import { classifyPushError, pendingChanges, publish, saveDraftBranch, siteInfo, unpushedCommits } from "@/lib/git";
 
 const ID = ["-c", "user.name=Teste", "-c", "user.email=teste@exemplo.com"];
 let root: string, remote: string, work: string;
@@ -65,6 +65,28 @@ describe("publicar", () => {
     expect(git(work, "log", "-1", "--format=%s")).toBe("Atualiza");
   });
 
+  it("push que falhou depois do commit: a mudança continua contando e o próximo Publicar envia", async () => {
+    write("conteudo/conteudo.json", '{"d":4}\n');
+    git(work, "remote", "set-url", "origin", join(root, "nao-existe.git"));
+    expect((await publish("Atualiza", work)).ok).toBe(false);
+    expect(await pendingChanges(work)).toEqual([]);
+    git(work, "remote", "set-url", "origin", remote);
+    expect(await unpushedCommits(work)).toBe(1);
+    expect(await publish("Atualiza", work)).toEqual({ ok: true, files: 1 });
+    expect(git(remote, "show", "main:conteudo/conteudo.json")).toBe('{"d":4}');
+    expect(await unpushedCommits(work)).toBe(0);
+  });
+
+  it("fora da main não publica (o site só sai da main) e não cria commit", async () => {
+    git(work, "checkout", "-q", "-b", "outra");
+    write("conteudo/conteudo.json", '{"e":5}\n');
+    const head = git(work, "rev-parse", "HEAD");
+    expect(await publish("Atualiza", work)).toMatchObject({ ok: false, reason: "notmain", detail: "outra" });
+    git(work, "checkout", "-q", "--detach");
+    expect(await publish("Atualiza", work)).toMatchObject({ ok: false, reason: "notmain" });
+    expect(git(work, "rev-parse", "HEAD")).toBe(head);
+  });
+
   it("classifica os erros de push", () => {
     expect(classifyPushError("fatal: Authentication failed for 'https://github.com/a/b.git/'")).toBe("auth");
     expect(classifyPushError("fatal: could not read Username for 'https://github.com': terminal prompts disabled")).toBe("auth");
@@ -104,6 +126,13 @@ describe("cópia de segurança na branch rascunho", () => {
     write("conteudo/conteudo.json", '{"c":4}\n');
     expect(await saveDraftBranch(work)).toBe("saved");
     expect(git(remote, "rev-list", "--count", "rascunho")).toBe("3");
+  });
+
+  it("commit não enviado também entra na cópia de segurança", async () => {
+    write("conteudo/conteudo.json", '{"f":6}\n');
+    git(work, "commit", "-qam", "local");
+    expect(await saveDraftBranch(work)).toBe("saved");
+    expect(git(remote, "show", "rascunho:conteudo/conteudo.json")).toBe('{"f":6}');
   });
 
   it("sem mudanças não envia nada", async () => {

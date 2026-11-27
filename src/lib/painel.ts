@@ -13,13 +13,19 @@ function codespaceHost(): RegExp | null {
 export const isLocalHost = (host: string | null | undefined) =>
   !!host && (LOCAL.test(host) || !!codespaceHost()?.test(host));
 
+// Além do Host: no Codespaces o proxy reescreve a origem para localhost, então o Next não distingue o painel de
+// outro site. O navegador marca sec-fetch-site em todo pedido; só "same-origin" vem do próprio painel.
+// Sem o cabeçalho (navegador antigo, chamada sem navegador), vale só a checagem do Host.
+export const isAllowedRequest = (host: string | null | undefined, fetchSite: string | null | undefined) =>
+  isLocalHost(host) && (fetchSite == null || fetchSite === "same-origin");
+
 export async function requirePainel(): Promise<void> {
   if (process.env.PAINEL !== "1") throw new Error("Painel desligado");
-  let host: string | null;
+  let h: Headers;
   try {
-    host = (await (await import("next/headers")).headers()).get("host");
+    h = await (await import("next/headers")).headers();
   } catch {
     return; // fora de um pedido (testes, scripts): não há Host para conferir
   }
-  if (!isLocalHost(host)) throw new Error("Painel só abre no próprio computador");
+  if (!isAllowedRequest(h.get("host"), h.get("sec-fetch-site"))) throw new Error("Painel só abre no próprio computador");
 }

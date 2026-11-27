@@ -5,8 +5,9 @@ import { backupDraft, publishNow, publishState } from "@/app/(admin)/admin/actio
 import { useAdminStatus } from "./AdminStatus";
 
 type Info = { siteUrl: string | null; actionsUrl: string | null; codespace: boolean };
-type Failure = "nothing" | "auth" | "forbidden" | "behind" | "noremote" | "error";
+type Failure = "nothing" | "notmain" | "auth" | "forbidden" | "behind" | "noremote" | "error";
 type Result = ({ ok: true; files: number } | { ok: false; reason: Failure; detail?: string }) & Info;
+const BACKUP_ALERT_AFTER = 3;
 
 const REFRESH_MS = 30_000;
 // O GitHub apaga codespace parado em 30 dias mesmo com mudança não publicada: guarda uma cópia na branch "rascunho".
@@ -18,6 +19,8 @@ function failureText(reason: Failure | "saving", codespace: boolean): string {
       return "Nada novo para publicar.";
     case "saving":
       return "A edição aberta não foi salva. Corrija o campo marcado e publique de novo.";
+    case "notmain":
+      return "O site só é publicado a partir da branch main, e este painel está em outra. No menu do Git, volte para a main e publique de novo.";
     case "noremote":
       return codespace
         ? "Este painel ainda não está ligado a um repositório seu no GitHub. Crie a sua cópia do modelo com “Use this template” e abra o painel nela; ou, no VS Code, use “Publish Branch” no menu do Git."
@@ -76,9 +79,14 @@ export default function PublishButton({
   const hasChanges = (pending ?? 0) > 0;
   useEffect(() => {
     if (!codespace || !hasChanges) return;
-    const id = setInterval(() => void backup().catch(() => undefined), BACKUP_MS);
+    let failures = 0;
+    const id = setInterval(async () => {
+      const r = await backup().catch(() => "error");
+      failures = r === "error" ? failures + 1 : 0;
+      if (failures === BACKUP_ALERT_AFTER) notify("Não deu para guardar a cópia de segurança no GitHub. Publique para não perder suas mudanças.");
+    }, BACKUP_MS);
     return () => clearInterval(id);
-  }, [codespace, hasChanges, backup]);
+  }, [codespace, hasChanges, backup, notify]);
 
   async function run() {
     setBusy(true);

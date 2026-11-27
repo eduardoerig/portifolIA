@@ -61,23 +61,49 @@ export function classifyPushError(text: string): PushFailure {
   return "error";
 }
 
-export type PublishResult = { ok: true; files: number } | { ok: false; reason: "nothing" | PushFailure; detail?: string };
+// Commits locais que ainda não chegaram ao GitHub (ex.: o push anterior falhou depois do commit).
+// Sem isso o botão zeraria e a cópia de segurança pararia, com o trabalho só no codespace.
+export async function unpushedCommits(cwd = process.cwd()): Promise<number> {
+  const branch = await currentBranch(cwd);
+  if (!branch) return 0;
+  for (const base of ["@{u}", `refs/remotes/origin/${branch}`]) {
+    const n = await git(cwd, ["rev-list", "--count", `${base}..HEAD`]).then((r) => Number(r.stdout.trim()), () => null);
+    if (n !== null) return n;
+  }
+  return 0;
+}
 
-// Um commit só com conteúdo e imagens, enviado para a branch atual no GitHub (a main publica o site).
+const currentBranch = (cwd: string) =>
+  git(cwd, ["symbolic-ref", "--short", "-q", "HEAD"]).then((r) => r.stdout.trim() || null, () => null);
+
+// O workflow só publica o site a partir desta branch.
+const DEPLOY_BRANCH = "main";
+
+export type PublishResult =
+  | { ok: true; files: number }
+  | { ok: false; reason: "nothing" | "notmain" | PushFailure; detail?: string };
+
+// Um commit só com conteúdo e imagens, enviado para a main no GitHub (que publica o site).
 export async function publish(message: string, cwd = process.cwd()): Promise<PublishResult> {
   const files = await pendingChanges(cwd);
-  if (!files.length) return { ok: false, reason: "nothing" };
-  try {
-    const paths = await specs(cwd);
-    await git(cwd, ["add", "-A", "--", ...paths]);
-    // Commit com caminhos: leva só estes, mesmo que haja outra coisa preparada no índice.
-    await git(cwd, [...(await identity(cwd)), "commit", "-q", "-m", message, "--", ...paths]);
-  } catch (e) {
-    return { ok: false, reason: "error", detail: String((e as { stderr?: string }).stderr || e) };
+  const ahead = await unpushedCommits(cwd);
+  if (!files.length && !ahead) return { ok: false, reason: "nothing" };
+  // Fora da main o "Publicado!" seria mentira: o site não muda. Recusa antes de criar commit.
+  const branch = await currentBranch(cwd);
+  if (branch !== DEPLOY_BRANCH) return { ok: false, reason: "notmain", detail: branch ?? "" };
+  if (files.length) {
+    try {
+      const paths = await specs(cwd);
+      await git(cwd, ["add", "-A", "--", ...paths]);
+      // Commit com caminhos: leva só estes, mesmo que haja outra coisa preparada no índice.
+      await git(cwd, [...(await identity(cwd)), "commit", "-q", "-m", message, "--", ...paths]);
+    } catch (e) {
+      return { ok: false, reason: "error", detail: String((e as { stderr?: string }).stderr || e) };
+    }
   }
   try {
-    await git(cwd, ["push", "-q", "origin", "HEAD"]);
-    return { ok: true, files: files.length };
+    await git(cwd, ["push", "-q", "origin", `HEAD:refs/heads/${DEPLOY_BRANCH}`]);
+    return { ok: true, files: files.length + ahead };
   } catch (e) {
     const detail = String((e as { stderr?: string }).stderr || e);
     return { ok: false, reason: classifyPushError(detail), detail };
@@ -101,15 +127,20 @@ export async function siteInfo(cwd = process.cwd()): Promise<{ repo: string | nu
 // Cópia de segurança das mudanças ainda não publicadas na branch "rascunho" do GitHub.
 // Monta o commit num índice temporário: a branch atual, o índice e os arquivos da pessoa não mudam.
 export async function saveDraftBranch(cwd = process.cwd()): Promise<"saved" | "nothing" | "error"> {
-  if (!(await pendingChanges(cwd)).length) return "nothing";
+  if (!(await pendingChanges(cwd)).length && !(await unpushedCommits(cwd))) return "nothing";
   const index = join(tmpdir(), `portifolia-index-${process.pid}-${Date.now()}`);
   const env = { GIT_INDEX_FILE: index };
   try {
-    const remote = await git(cwd, ["fetch", "-q", "origin", "rascunho"]).then(
-      () => git(cwd, ["rev-parse", "FETCH_HEAD"]).then((r) => r.stdout.trim()),
+    // Busca para uma ref própria (e não FETCH_HEAD, que o autofetch do VS Code reescreve ao mesmo tempo).
+    const remote = await git(cwd, ["fetch", "-q", "origin", "+refs/heads/rascunho:refs/remotes/origin/rascunho"]).then(
+      () => git(cwd, ["rev-parse", "refs/remotes/origin/rascunho"]).then((r) => r.stdout.trim()),
       () => null, // ainda não existe
     );
-    const parent = remote ?? (await git(cwd, ["rev-parse", "HEAD"])).stdout.trim();
+    // Primeira cópia: parte do que já está no GitHub (@{u}), para incluir também commits que não subiram.
+    const parent =
+      remote ??
+      (await git(cwd, ["rev-parse", "@{u}"]).then((r) => r.stdout.trim(), () => null)) ??
+      (await git(cwd, ["rev-parse", "HEAD"])).stdout.trim();
     await git(cwd, ["read-tree", "HEAD"], env);
     await git(cwd, ["add", "-A", "--", ...(await specs(cwd))], env);
     const tree = (await git(cwd, ["write-tree"], env)).stdout.trim();

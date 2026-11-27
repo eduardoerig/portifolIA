@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { EditorKind } from "@/lib/adminDraft";
 import { db, whenIdle } from "@/lib/db";
-import { pendingChanges, publish, saveDraftBranch, siteInfo, type PublishResult } from "@/lib/git";
+import { pendingChanges, publish, saveDraftBranch, siteInfo, unpushedCommits, type PublishResult } from "@/lib/git";
 import { parseForm, schemaFor } from "@/lib/formSchema";
 import { requirePainel } from "@/lib/painel";
 import { TITLE_KEY } from "@/lib/itemTitle";
@@ -295,8 +295,8 @@ const publishInfo = async (): Promise<PublishInfo> => {
 // Quantas mudanças de conteúdo e imagens ainda não foram para o site.
 export async function publishState(): Promise<{ pending: number } & PublishInfo> {
   await requirePainel();
-  const [pending, info] = await Promise.all([pendingChanges().then((f) => f.length, () => 0), publishInfo()]);
-  return { pending, ...info };
+  const [files, ahead, info] = await Promise.all([pendingChanges().then((f) => f.length, () => 0), unpushedCommits().catch(() => 0), publishInfo()]);
+  return { pending: files + ahead, ...info };
 }
 
 // Um commit com o conteúdo e as imagens, enviado ao GitHub; o workflow publica o site.

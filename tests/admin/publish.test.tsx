@@ -61,6 +61,7 @@ describe("botão Publicar", () => {
     ["nothing", /Nada novo para publicar/],
     ["error", /continuam aqui/],
     ["noremote", /ainda não está ligado a um repositório/],
+    ["notmain", /branch main/],
   ] as const)("falha %s mostra a explicação certa", async (reason, text) => {
     ui({ getState: state(1), doPublish: vi.fn(async () => ({ ok: false as const, reason, ...info })) });
     fireEvent.click(await screen.findByRole("button", { name: /Publicar.*1/ }));
@@ -81,6 +82,20 @@ describe("botão Publicar", () => {
       await screen.findByRole("button", { name: /Publicar.*2/ });
       await act(async () => void vi.advanceTimersByTime(10 * 60_000));
       expect(none).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("cópia de segurança que falha 3 vezes seguidas avisa para publicar", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const backup = vi.fn(async () => "error" as const);
+      ui({ getState: vi.fn(async () => ({ pending: 2, ...info, codespace: true })), doPublish: vi.fn(), backup });
+      await screen.findByRole("button", { name: /Publicar.*2/ });
+      for (let i = 0; i < 3; i++) await act(async () => void vi.advanceTimersByTime(10 * 60_000));
+      expect(backup).toHaveBeenCalledTimes(3);
+      expect(screen.getByRole("status").textContent).toMatch(/cópia de segurança/);
     } finally {
       vi.useRealTimers();
     }
