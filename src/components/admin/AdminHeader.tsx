@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/ThemeToggle";
 import { getDictionary } from "@/i18n/dictionary";
 import { useAdminStatus } from "./AdminStatus";
+import PublishButton from "./PublishButton";
 
 const sections: Record<string, string> = {
   projetos: "projetos",
@@ -47,7 +48,8 @@ export default function AdminHeader({ name, photoPath }: { name: string; photoPa
         ● {dirty ? "alterações não salvas" : "salvo"}
       </span>
       <ThemeToggle dict={themeDict} />
-      <a href="/" target="_blank" rel="noopener" className="pill hidden sm:inline-flex">Ver site ↗</a>
+      <a href="/" target="_blank" rel="noopener" className="pill hidden sm:inline-flex">Prévia do site ↗</a>
+      <PublishButton />
       <span
         aria-hidden="true"
         className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold"

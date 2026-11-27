@@ -121,6 +121,9 @@ function mutate<T>(change: (c: Content) => T): Promise<T> {
 }
 const query = <T>(fn: (c: Content) => T): Promise<T> => queue.then(() => fn(read()));
 
+// Espera as gravações em andamento terminarem (o Publicar não leva um arquivo pela metade).
+export const whenIdle = (): Promise<void> => queue.then(() => undefined);
+
 type Rec = Record<string, unknown>;
 const toOut = (row: Rec): Rec => {
   const out = { ...row };

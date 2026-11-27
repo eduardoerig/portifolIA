@@ -20,7 +20,7 @@ async function specs(cwd: string): Promise<string[]> {
 }
 
 type Run = { stdout: string; stderr: string };
-function git(cwd: string, args: string[], env: NodeJS.ProcessEnv = {}): Promise<Run> {
+function git(cwd: string, args: string[], env: Record<string, string> = {}): Promise<Run> {
   return new Promise((resolve, reject) => {
     // GIT_TERMINAL_PROMPT=0: sem login, o git falha na hora em vez de esperar uma senha que ninguém vai digitar.
     execFile("git", args, { cwd, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", ...env }, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {

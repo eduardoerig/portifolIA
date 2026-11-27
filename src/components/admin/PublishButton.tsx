@@ -1,0 +1,106 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { publishNow, publishState } from "@/app/(admin)/admin/actions";
+import { useAdminStatus } from "./AdminStatus";
+
+type Info = { siteUrl: string | null; actionsUrl: string | null; codespace: boolean };
+type Failure = "nothing" | "auth" | "forbidden" | "behind" | "error";
+type Result = ({ ok: true; files: number } | { ok: false; reason: Failure; detail?: string }) & Info;
+
+const REFRESH_MS = 30_000;
+
+function failureText(reason: Failure | "saving", codespace: boolean): string {
+  switch (reason) {
+    case "nothing":
+      return "Nada novo para publicar.";
+    case "saving":
+      return "A edição aberta não foi salva. Corrija o campo marcado e publique de novo.";
+    case "forbidden":
+      return "Sem permissão para publicar neste repositório. Se você abriu o modelo, crie a sua cópia com “Use this template” e abra o painel nela.";
+    case "behind":
+      return codespace
+        ? "O GitHub tem mudanças que não estão aqui. No menu do Git do Codespaces, use “Sync changes” e publique de novo. Nada foi perdido."
+        : "O GitHub tem mudanças que não estão aqui. Rode git pull no terminal e publique de novo. Nada foi perdido.";
+    case "auth":
+      return codespace
+        ? "O Codespaces perdeu o acesso ao GitHub. Recarregue a página do codespace e publique de novo."
+        : "Entre no GitHub para publicar: rode git push uma vez no terminal (no Windows, o login abre sozinho) ou instale o GitHub CLI e rode gh auth login.";
+    default:
+      return "Não deu para publicar. Suas mudanças continuam aqui; tente de novo em instantes.";
+  }
+}
+
+// Leva o conteúdo e as imagens para o GitHub; o site atualiza sozinho depois.
+export default function PublishButton({
+  getState = publishState,
+  doPublish = publishNow as () => Promise<Result>,
+}: {
+  getState?: () => Promise<{ pending: number } & Info>;
+  doPublish?: () => Promise<Result>;
+}) {
+  const { leave, notify, dirty } = useAdminStatus();
+  const [pending, setPending] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(() => {
+    getState().then((s) => setPending(s.pending), () => undefined);
+  }, [getState]);
+
+  // Atualiza ao abrir, depois de cada salvamento (dirty volta a false), ao voltar para a aba e a cada 30 s.
+  useEffect(() => {
+    if (!dirty) refresh();
+  }, [dirty, refresh]);
+  useEffect(() => {
+    const id = setInterval(refresh, REFRESH_MS);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [refresh]);
+
+  async function run() {
+    setBusy(true);
+    setError(null);
+    try {
+      if (leave && !(await leave())) {
+        setError(failureText("saving", false));
+        return;
+      }
+      const r = await doPublish();
+      if (r.ok) {
+        const url = r.actionsUrl;
+        notify("Publicado! O site atualiza em 1–2 minutos.", url ? { label: "Ver andamento", run: () => window.open(url, "_blank", "noopener") } : undefined);
+      } else setError(failureText(r.reason, r.codespace));
+    } catch {
+      setError(failureText("error", false));
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  }
+
+  const count = pending ?? 0;
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => void run()}
+        disabled={busy || count === 0}
+        aria-label={busy ? "Publicando…" : `Publicar (${count} ${count === 1 ? "mudança" : "mudanças"})`}
+        className="btn btn-primary whitespace-nowrap"
+      >
+        {busy ? "Publicando…" : "Publicar"}
+        {!busy && count > 0 && <span className="ml-2 rounded-full bg-white/20 px-1.5 text-xs">{count}</span>}
+      </button>
+      {error && (
+        <div className="card absolute right-0 top-12 z-40 w-72 !p-3 text-sm">
+          <p role="alert">{error}</p>
+          <button type="button" onClick={() => setError(null)} className="mt-2 underline">Fechar</button>
+        </div>
+      )}
+    </div>
+  );
+}

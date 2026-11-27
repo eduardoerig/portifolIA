@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import type { EditorKind } from "@/lib/adminDraft";
-import { db } from "@/lib/db";
+import { db, whenIdle } from "@/lib/db";
+import { pendingChanges, publish, saveDraftBranch, siteInfo, type PublishResult } from "@/lib/git";
 import { parseForm, schemaFor } from "@/lib/formSchema";
 import { requirePainel } from "@/lib/painel";
 import { TITLE_KEY } from "@/lib/itemTitle";
@@ -281,4 +282,35 @@ export async function move(kind: Kind, id: number, dir: "up" | "down"): Promise<
     reordered.map((row, order) => t.update({ where: { id: row.id }, data: { order } }) as ReturnType<typeof db.project.update>),
   );
   refresh();
+}
+
+// ---------- Publicar ----------
+
+export type PublishInfo = { siteUrl: string | null; actionsUrl: string | null; codespace: boolean };
+const publishInfo = async (): Promise<PublishInfo> => {
+  const { siteUrl, actionsUrl } = await siteInfo();
+  return { siteUrl, actionsUrl, codespace: process.env.CODESPACES === "true" };
+};
+
+// Quantas mudanças de conteúdo e imagens ainda não foram para o site.
+export async function publishState(): Promise<{ pending: number } & PublishInfo> {
+  await requirePainel();
+  const [pending, info] = await Promise.all([pendingChanges().then((f) => f.length, () => 0), publishInfo()]);
+  return { pending, ...info };
+}
+
+// Um commit com o conteúdo e as imagens, enviado ao GitHub; o workflow publica o site.
+export async function publishNow(): Promise<PublishResult & PublishInfo> {
+  await requirePainel();
+  await whenIdle();
+  const when = new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+  const result = await publish(`Atualiza o portfólio (${when})`);
+  return { ...result, ...(await publishInfo()) };
+}
+
+// Cópia de segurança na branch "rascunho" (o painel chama de tempos em tempos no Codespaces).
+export async function backupDraft(): Promise<"saved" | "nothing" | "error"> {
+  await requirePainel();
+  await whenIdle();
+  return saveDraftBranch();
 }
