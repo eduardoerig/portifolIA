@@ -1,0 +1,78 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AdminStatusProvider } from "@/components/admin/AdminStatus";
+import ImportPanel from "@/components/admin/ImportPanel";
+import Toast from "@/components/admin/Toast";
+import type { ImportResult } from "@/lib/importers/types";
+
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn() }), usePathname: () => "/admin/importar" }));
+const previewImport = vi.fn();
+const applyImportNow = vi.fn();
+const undoImportNow = vi.fn();
+vi.mock("@/app/(admin)/admin/actions", () => ({
+  previewImport: (f: FormData) => previewImport(f),
+  applyImportNow: (d: unknown, s: unknown) => applyImportNow(d, s),
+  undoImportNow: () => undoImportNow(),
+  exportJsonResume: vi.fn(),
+}));
+
+const data: ImportResult = {
+  profile: { name: "Bia", role: "Analista" },
+  experiences: [{ role: "Analista", company: "Firma", location: "", period: "2020 – atual", current: true, bullets: [] }],
+  education: [],
+  skills: [{ name: "Excel", group: "Competências", level: null }, { name: "SQL", group: "Competências", level: null }],
+  languages: [],
+  projects: [],
+};
+const counts = { profile: 2, experiences: 1, education: 0, skills: 2, languages: 0, projects: 0 };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  previewImport.mockResolvedValue({ ok: true, source: "linkedin", data, counts });
+  applyImportNow.mockResolvedValue({ ok: true });
+  undoImportNow.mockResolvedValue(true);
+});
+afterEach(cleanup);
+
+const ui = () => render(<AdminStatusProvider><ImportPanel /><Toast /></AdminStatusProvider>);
+const choose = (name = "export.zip") =>
+  fireEvent.change(screen.getByLabelText(/Escolher arquivo/), { target: { files: [new File(["x"], name)] } });
+
+describe("Importar", () => {
+  it("explica como baixar a exportação do LinkedIn", () => {
+    ui();
+    expect(screen.getByText(/Obter uma cópia dos seus dados/)).toBeTruthy();
+  });
+
+  it("mostra a prévia: o que veio, marcado; seção vazia desabilitada", async () => {
+    ui();
+    choose();
+    expect(await screen.findByText(/LinkedIn/, { selector: "h2" })).toBeTruthy();
+    const exp = screen.getByRole("checkbox", { name: /Experiências \(1\)/ });
+    expect((exp as HTMLInputElement).checked).toBe(true);
+    const edu = screen.getByRole("checkbox", { name: /Formação \(0\)/ }) as HTMLInputElement;
+    expect(edu.checked).toBe(false);
+    expect(edu.disabled).toBe(true);
+    expect(screen.getByText(/substituem o que está no painel/)).toBeTruthy();
+  });
+
+  it("importa só as seções marcadas, atualiza o painel e oferece desfazer", async () => {
+    ui();
+    choose();
+    fireEvent.click(await screen.findByRole("checkbox", { name: /Competências \(2\)/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Importar 2 seções/ }));
+    await waitFor(() => expect(applyImportNow).toHaveBeenCalledWith(data, ["profile", "experiences"]));
+    expect(refresh).toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole("button", { name: "Desfazer importação" }));
+    await waitFor(() => expect(undoImportNow).toHaveBeenCalled());
+    expect(await screen.findByText(/Importação desfeita/)).toBeTruthy();
+  });
+
+  it("arquivo errado mostra o motivo", async () => {
+    previewImport.mockResolvedValue({ ok: false, error: "Este .zip não parece uma exportação do LinkedIn" });
+    ui();
+    choose("fotos.zip");
+    expect((await screen.findByRole("alert")).textContent).toMatch(/não parece uma exportação do LinkedIn/);
+  });
+});

@@ -11,7 +11,8 @@ export function nextConfigFor(env: Record<string, string | undefined>): NextConf
   const port = env.PORT || 3000;
   const forwarded = codespace ? [`${env.CODESPACE_NAME}-${port}.${env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`, `localhost:${port}`] : null;
   return {
-    ...(painel && forwarded ? { experimental: { serverActions: { allowedOrigins: forwarded } } } : {}),
+    // Importar: a exportação do LinkedIn pode passar do limite padrão de 1 MB das ações.
+    ...(painel ? { experimental: { serverActions: { bodySizeLimit: "20mb", ...(forwarded ? { allowedOrigins: forwarded } : {}) } } } : {}),
     ...(painel ? {} : { output: "export" as const }),
     pageExtensions: painel ? ["painel.tsx", "painel.ts", "tsx", "ts"] : ["tsx", "ts"],
     // Subcaminho do site (ex.: /portifolIA), definido pelo workflow de publicação.

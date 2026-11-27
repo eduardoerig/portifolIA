@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import type { EditorKind } from "@/lib/adminDraft";
-import { db, whenIdle } from "@/lib/db";
+import { applyImport, db, IMPORT_SECTIONS, readContent, undoImport, whenIdle, type ImportSection } from "@/lib/db";
+import { fromJsonResume, toJsonResume } from "@/lib/importers/jsonResume";
+import { fromLinkedIn } from "@/lib/importers/linkedin";
+import type { ImportResult } from "@/lib/importers/types";
+import { readZip } from "@/lib/importers/zip";
 import { pendingChanges, publish, saveDraftBranch, siteInfo, unpushedCommits, type PublishResult } from "@/lib/git";
 import { parseForm, schemaFor } from "@/lib/formSchema";
 import { requirePainel } from "@/lib/painel";
@@ -313,4 +317,57 @@ export async function backupDraft(): Promise<"saved" | "nothing" | "error"> {
   await requirePainel();
   await whenIdle();
   return saveDraftBranch();
+}
+
+// ---------- Importar e exportar ----------
+
+const MAX_IMPORT = 20 * 1024 * 1024;
+
+export type ImportPreview =
+  | { ok: true; source: "linkedin" | "jsonresume"; data: ImportResult; counts: Record<ImportSection, number> }
+  | { ok: false; error: string };
+
+// Lê o arquivo enviado (exportação do LinkedIn em .zip ou JSON Resume em .json) e devolve o que entraria.
+export async function previewImport(form: FormData): Promise<ImportPreview> {
+  await requirePainel();
+  const f = form.get("arquivo");
+  if (!(f instanceof File) || f.size === 0) return { ok: false, error: "Escolha o .zip do LinkedIn ou o .json do JSON Resume." };
+  if (f.size > MAX_IMPORT) return { ok: false, error: "Arquivo maior que 20 MB." };
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  try {
+    const zip = bytes[0] === 0x50 && bytes[1] === 0x4b; // "PK": todo .zip começa assim
+    const data = zip ? fromLinkedIn(readZip(bytes)) : fromJsonResume(JSON.parse(new TextDecoder().decode(bytes)));
+    const counts = Object.fromEntries(
+      IMPORT_SECTIONS.map((s) => [s, s === "profile" ? Object.keys(data.profile).length : data[s].length]),
+    ) as Record<ImportSection, number>;
+    return { ok: true, source: zip ? "linkedin" : "jsonresume", data, counts };
+  } catch (e) {
+    return { ok: false, error: e instanceof SyntaxError ? "O arquivo não é um .json válido." : (e as Error).message };
+  }
+}
+
+// Grava as seções marcadas (o resto continua como está). Os dados são validados de novo ao gravar.
+export async function applyImportNow(data: ImportResult, sections: ImportSection[]): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requirePainel();
+  const chosen = IMPORT_SECTIONS.filter((s) => sections.includes(s));
+  try {
+    await applyImport(data, chosen);
+  } catch (e) {
+    return { ok: false, error: `Não deu para importar: ${(e as Error).message}` };
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function undoImportNow(): Promise<boolean> {
+  await requirePainel();
+  const done = await undoImport();
+  if (done) refresh();
+  return done;
+}
+
+// O conteúdo no formato JSON Resume, para levar a outras ferramentas.
+export async function exportJsonResume(locale: "pt" | "en") {
+  await requirePainel();
+  return toJsonResume(await readContent(), locale === "en" ? "en" : "pt");
 }

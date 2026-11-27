@@ -14,6 +14,7 @@ const items: { href: string; label: string; key?: keyof Counts }[] = [
   { href: "/admin/competencias", label: "Competências", key: "competencias" },
   { href: "/admin/formacao", label: "Formação", key: "formacao" },
   { href: "/admin/idiomas", label: "Idiomas", key: "idiomas" },
+  { href: "/admin/importar", label: "Importar" },
 ];
 
 export default function Sidebar({ counts }: { counts: Counts }) {

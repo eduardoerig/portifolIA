@@ -12,6 +12,7 @@ const sections: Record<string, string> = {
   competencias: "competências",
   formacao: "formação",
   idiomas: "idiomas",
+  importar: "importar",
 };
 
 const themeDict = getDictionary("pt").theme;

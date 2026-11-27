@@ -55,3 +55,28 @@ describe("aplicar importação", () => {
     expect(existsSync(tmp.file)).toBe(true);
   });
 });
+
+describe("ações de importar", () => {
+  const file = (text: string, name: string) => {
+    const f = new FormData();
+    f.set("arquivo", new File([text], name));
+    return f;
+  };
+
+  it("prévia de um JSON Resume conta o que veio; arquivo quebrado e vazio explicam o motivo", async () => {
+    vi.stubEnv("PAINEL", "1");
+    const actions = await import("@/app/(admin)/admin/actions");
+    const ok = await actions.previewImport(file(JSON.stringify({ basics: { name: "Bia" }, skills: [{ name: "Go" }] }), "r.json"));
+    expect(ok).toMatchObject({ ok: true, source: "jsonresume", counts: { profile: 2, skills: 1, experiences: 0 } });
+    expect(await actions.previewImport(file("{ quebrado", "r.json"))).toEqual({ ok: false, error: "O arquivo não é um .json válido." });
+    expect(await actions.previewImport(new FormData())).toMatchObject({ ok: false });
+    vi.unstubAllEnvs();
+  });
+
+  it("aplicar com o painel desligado não grava", async () => {
+    vi.stubEnv("PAINEL", "");
+    const actions = await import("@/app/(admin)/admin/actions");
+    await expect(actions.applyImportNow(data, ["skills"])).rejects.toThrow("Painel desligado");
+    vi.unstubAllEnvs();
+  });
+});
