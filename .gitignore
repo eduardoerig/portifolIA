@@ -46,3 +46,7 @@ next-env.d.ts
 storage/
 .env
 .env*.local
+
+# painel: cópia de antes da importação e arquivos temporários de gravação
+conteudo/.antes-da-importacao.json
+conteudo/*.tmp

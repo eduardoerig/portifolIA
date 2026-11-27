@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
+import type { ImportResult } from "@/lib/importers/types";
 
 // O conteúdo do site mora em conteudo/conteudo.json, dentro do repositório: o painel grava aqui e o build lê
 // daqui. A forma imita o pedaço do cliente de banco que o código usa (findMany, update...), para o resto
@@ -216,3 +217,54 @@ export const db = {
   $disconnect: async () => {},
 };
 
+
+// ---------- Importação (LinkedIn, JSON Resume) ----------
+
+
+export type ImportSection = "profile" | "experiences" | "education" | "skills" | "languages" | "projects";
+export const IMPORT_SECTIONS: ImportSection[] = ["profile", "experiences", "education", "skills", "languages", "projects"];
+
+// Cópia do conteúdo de antes da última importação, para o Desfazer. Fica fora do git (.gitignore).
+const importBackup = () => resolve(dirname(file()), ".antes-da-importacao.json");
+
+// Conteúdo inteiro, já validado (para exportar).
+export const readContent = (): Promise<Content> => query((c) => c);
+
+// Substitui as seções marcadas pelo que veio da importação. O perfil mistura: o que não veio continua.
+// Valida tudo antes de gravar; se algo não passa, nada muda.
+export function applyImport(data: ImportResult, sections: ImportSection[]): Promise<void> {
+  return mutate((c) => {
+    const next: Partial<Content> = {};
+    for (const s of sections) {
+      if (s === "profile") {
+        const parsed = schema.shape.profile.safeParse({ ...c.profile, ...data.profile, id: 1 });
+        if (!parsed.success) throw new Error(`profile: ${parsed.error.issues[0].path.join(".")}: ${parsed.error.issues[0].message}`);
+        next.profile = parsed.data;
+        continue;
+      }
+      const element = (schema.shape[s] as unknown as z.ZodArray<z.ZodObject>).element;
+      next[s] = (data[s] as Record<string, unknown>[]).map((row, i) => {
+        const parsed = element.safeParse({ ...row, id: i + 1, order: i, visible: true });
+        if (!parsed.success) throw new Error(`${s}.${i}: ${parsed.error.issues[0].path.join(".")}: ${parsed.error.issues[0].message}`);
+        return parsed.data;
+      }) as never;
+    }
+    writeFileSync(importBackup(), JSON.stringify(c, null, 2) + "\n");
+    Object.assign(c, next);
+  });
+}
+
+// Volta o conteúdo de antes da última importação. false = não há o que desfazer.
+export function undoImport(): Promise<boolean> {
+  return mutate((c) => {
+    let saved: unknown;
+    try {
+      saved = JSON.parse(readFileSync(importBackup(), "utf8"));
+    } catch {
+      return false;
+    }
+    Object.assign(c, schema.parse(saved));
+    rmSync(importBackup(), { force: true });
+    return true;
+  });
+}
