@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
 import type { ImportResult } from "@/lib/importers/types";
@@ -253,6 +253,9 @@ export function applyImport(data: ImportResult, sections: ImportSection[]): Prom
     Object.assign(c, next);
   });
 }
+
+// Há uma importação que ainda dá para desfazer?
+export const hasImportBackup = (): Promise<boolean> => query(() => existsSync(importBackup()));
 
 // Volta o conteúdo de antes da última importação. false = não há o que desfazer.
 export function undoImport(): Promise<boolean> {

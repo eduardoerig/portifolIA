@@ -38,8 +38,10 @@ describe("aplicar importação", () => {
     const before = disk();
     await db.applyImport(data, ["skills"]);
     expect(disk().skills.map((s: { name: string }) => s.name)).toEqual(["Excel"]);
+    expect(await db.hasImportBackup()).toBe(true);
     expect(await db.undoImport()).toBe(true);
     expect(disk()).toEqual(before);
+    expect(await db.hasImportBackup()).toBe(false);
     expect(await db.undoImport()).toBe(false);
   });
 

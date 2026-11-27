@@ -69,6 +69,12 @@ describe("Importar", () => {
     expect(await screen.findByText(/Importação desfeita/)).toBeTruthy();
   });
 
+  it("voltando à página depois de importar, o Desfazer continua lá", async () => {
+    render(<AdminStatusProvider><ImportPanel canUndo /><Toast /></AdminStatusProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer importação" }));
+    await waitFor(() => expect(undoImportNow).toHaveBeenCalled());
+  });
+
   it("arquivo errado mostra o motivo", async () => {
     previewImport.mockResolvedValue({ ok: false, error: "Este .zip não parece uma exportação do LinkedIn" });
     ui();

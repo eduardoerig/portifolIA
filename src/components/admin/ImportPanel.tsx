@@ -32,7 +32,7 @@ function sample(p: Ok, s: ImportSection): string {
 }
 
 // Trazer o currículo do LinkedIn ou de um JSON Resume: prévia por seção, importar e desfazer.
-export default function ImportPanel() {
+export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) {
   const router = useRouter();
   const { notify } = useAdminStatus();
   const inputId = useId();
@@ -40,7 +40,7 @@ export default function ImportPanel() {
   const [chosen, setChosen] = useState<Set<ImportSection>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [imported, setImported] = useState(false);
+  const [imported, setImported] = useState(canUndo);
 
   async function pick(file: File | undefined) {
     if (!file) return;
