@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Repositórios de verdade numa pasta temporária: um "remoto" (bare) e o clone onde o painel roda.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -53,16 +53,31 @@ describe("publicar", () => {
     expect(git(work, "status", "--porcelain")).toBe("M README.md");
   });
 
-  it("remoto à frente: avisa e mantém o commit local", async () => {
+  it("GitHub à frente (outro arquivo mudou lá): traz as mudanças e publica sozinho", async () => {
     const other = join(root, "other");
     git(root, "clone", "-q", remote, other);
     writeFileSync(join(other, "README.md"), "outro\n");
     git(other, "commit", "-qam", "outro");
     git(other, "push", "-q", "origin", "main");
     write("conteudo/conteudo.json", '{"b":2}\n');
+    expect(await publish("Atualiza", work)).toMatchObject({ ok: true });
+    expect(git(remote, "show", "main:README.md")).toBe("outro");
+    expect(git(remote, "show", "main:conteudo/conteudo.json")).toBe('{"b":2}');
+  });
+
+  it("conflito de verdade (a mesma linha mudou nos dois lados): avisa, mantém o commit e não deixa nada pela metade", async () => {
+    const other = join(root, "other2");
+    git(root, "clone", "-q", remote, other);
+    writeFileSync(join(other, "conteudo/conteudo.json"), '{"lado":"github"}\n');
+    git(other, "commit", "-qam", "lá");
+    git(other, "push", "-q", "origin", "main");
+    write("conteudo/conteudo.json", '{"lado":"painel"}\n');
     const r = await publish("Atualiza", work);
     expect(r).toMatchObject({ ok: false, reason: "behind" });
     expect(git(work, "log", "-1", "--format=%s")).toBe("Atualiza");
+    expect(git(work, "status", "--porcelain")).toBe(""); // nada de rebase pela metade
+    // Conteúdo igual (no Windows o git pode devolver o arquivo com \r\n).
+    expect(JSON.parse(readFileSync(join(work, "conteudo/conteudo.json"), "utf8"))).toEqual({ lado: "painel" });
   });
 
   it("push que falhou depois do commit: a mudança continua contando e o próximo Publicar envia", async () => {

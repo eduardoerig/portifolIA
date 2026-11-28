@@ -32,9 +32,10 @@ function failureText(reason: Failure | "saving", codespace: boolean): string {
     case "forbidden":
       return "Sem permissão para publicar neste repositório. Se você abriu o modelo, crie a sua cópia com “Use this template” e abra o painel nela.";
     case "behind":
+      // Só chega aqui com conflito de verdade: o Publicar já tenta trazer as mudanças do GitHub sozinho.
       return codespace
-        ? "O GitHub tem mudanças que não estão aqui. No menu do Git do Codespaces, use “Sync changes” e publique de novo. Nada foi perdido."
-        : "O GitHub tem mudanças que não estão aqui. Rode git pull no terminal e publique de novo. Nada foi perdido.";
+        ? "O mesmo texto foi mudado aqui e direto no GitHub. No menu do Git do Codespaces, use “Sync changes”, escolha qual versão fica e publique de novo. Nada foi perdido."
+        : "O mesmo texto foi mudado aqui e direto no GitHub. Rode git pull no terminal, escolha qual versão fica e publique de novo. Nada foi perdido.";
     case "auth":
       return codespace
         ? "O Codespaces perdeu o acesso ao GitHub. Recarregue a página do codespace e publique de novo."

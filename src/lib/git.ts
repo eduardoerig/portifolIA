@@ -116,8 +116,24 @@ export async function publish(message: string, cwd = process.cwd()): Promise<Pub
       return { ok: false, reason: classifyCommitError(detail), detail };
     }
   }
+  const push = () => git(cwd, ["push", "-q", "origin", `HEAD:refs/heads/${DEPLOY_BRANCH}`]);
   try {
-    await git(cwd, ["push", "-q", "origin", `HEAD:refs/heads/${DEPLOY_BRANCH}`]);
+    try {
+      await push();
+    } catch (e) {
+      if (classifyPushError(String((e as { stderr?: string }).stderr || e)) !== "behind") throw e;
+      // O GitHub tem mudanças que não estão aqui (editou em outro lugar): traz e publica de novo, sem pedir
+      // nada à pessoa. Conflito de verdade (a mesma linha nos dois lados) desfaz a tentativa e avisa.
+      const synced = await git(cwd, [...(await identity(cwd)), "-c", "rebase.autoStash=true", "pull", "-q", "--rebase", "origin", DEPLOY_BRANCH]).then(
+        () => true,
+        async () => {
+          await git(cwd, ["rebase", "--abort"]).catch(() => undefined);
+          return false;
+        },
+      );
+      if (!synced) throw e;
+      await push();
+    }
     return { ok: true, files: files.length + ahead };
   } catch (e) {
     const detail = String((e as { stderr?: string }).stderr || e);
