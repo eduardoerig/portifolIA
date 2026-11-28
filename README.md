@@ -71,7 +71,7 @@ de fontes (moderna, clássica ou técnica). Todas as combinações têm contrast
 
 ## O painel
 
-<p align="center"><img alt="O painel em ação: importar o LinkedIn, editar com a prévia mudando na hora e trocar a cor" src="docs/readme/demo.webp" width="440"></p>
+<p align="center"><img alt="O painel em ação: importar o LinkedIn, editar com a prévia mudando na hora e trocar a cor" src="docs/readme/demo.webp" width="480"></p>
 
 <img alt="Editor de projeto com campos em português e inglês lado a lado e prévia ao vivo" src="docs/readme/painel-editor.png">
 
