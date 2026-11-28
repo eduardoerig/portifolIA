@@ -5,7 +5,7 @@ import { backupDraft, publishNow, publishState } from "@/app/(admin)/admin/actio
 import { useAdminStatus } from "./AdminStatus";
 
 type Info = { siteUrl: string | null; actionsUrl: string | null; codespace: boolean };
-type Failure = "nothing" | "notmain" | "auth" | "forbidden" | "behind" | "noremote" | "error";
+type Failure = "nothing" | "notmain" | "merging" | "auth" | "forbidden" | "behind" | "noremote" | "error";
 type Result = ({ ok: true; files: number } | { ok: false; reason: Failure; detail?: string }) & Info;
 const BACKUP_ALERT_AFTER = 3;
 
@@ -21,6 +21,8 @@ function failureText(reason: Failure | "saving", codespace: boolean): string {
       return "Nada novo para publicar.";
     case "saving":
       return "A edição aberta não foi salva. Corrija o campo marcado e publique de novo.";
+    case "merging":
+      return "O git está no meio de uma mesclagem (merge). No menu do Git, conclua ou cancele a mesclagem e publique de novo. Nada foi perdido.";
     case "notmain":
       return "O site só é publicado a partir da branch main, e este painel está em outra. No menu do Git, volte para a main e publique de novo.";
     case "noremote":

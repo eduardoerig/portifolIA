@@ -86,6 +86,10 @@ export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) 
     setBusy(true);
     const done = await undoImportNow().catch(() => false);
     setBusy(false);
+    if (done === "corrompido") {
+      notify("A cópia de antes da importação está com erro e não dá para usar. O conteúdo atual continua como está.");
+      return;
+    }
     setImported(false);
     notify(done ? "Importação desfeita: o conteúdo voltou a ser o de antes." : "Não há importação para desfazer.");
     window.dispatchEvent(new Event(CONTENT_CHANGED));
@@ -93,7 +97,11 @@ export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) 
   }
 
   async function download(locale: "pt" | "en") {
-    const data = await exportJsonResume(locale);
+    const data = await exportJsonResume(locale).catch(() => null);
+    if (!data) {
+      notify("Não deu para gerar o arquivo agora. Tente de novo.");
+      return;
+    }
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -178,8 +186,8 @@ export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) 
             </div>
           )}
           <p className="text-sm text-[var(--muted)]">
-            As seções marcadas substituem o que está no painel hoje, inclusive o conteúdo de exemplo. No perfil, só os campos que vieram são trocados. Dá
-            para desfazer logo depois.
+            As seções marcadas substituem o que está no painel hoje, inclusive o conteúdo de exemplo. No perfil, só os campos que vieram são trocados. As
+            imagens dos projetos substituídos ficam de fora (dá para enviar de novo em cada projeto). Dá para desfazer logo depois.
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-primary" disabled={busy || count === 0} onClick={() => void apply()}>

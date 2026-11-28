@@ -18,11 +18,10 @@ describe("SEO", () => {
     expect(robots().sitemap).toBe("https://ana.github.io/portifolIA/sitemap.xml");
   });
 
-  it("robots libera o site, esconde o painel e indica o sitemap", () => {
+  it("robots libera o site e indica o sitemap", () => {
     const r = robots();
     const rule = Array.isArray(r.rules) ? r.rules[0] : r.rules;
     expect(rule.allow).toBe("/");
-    expect(rule.disallow).toContain("/admin");
     expect(String(r.sitemap)).toMatch(/\/sitemap\.xml$/);
   });
 });

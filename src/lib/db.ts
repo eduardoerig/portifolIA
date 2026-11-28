@@ -178,9 +178,15 @@ function collection<T>(key: ListKey) {
         return r ? (toOut(r) as T) : null;
       }),
     count: (args: { where?: Rec } = {}) => query((c) => rows(c).filter((r) => matches(r, args.where)).length),
+    // Sem id/ordem, o item vai para o fim com o próximo número, calculado dentro da fila de gravação
+    // (dois "Duplicar" seguidos não disputam o mesmo número).
     create: (args: { data: Rec }) =>
       mutate((c) => {
-        const row = check(toIn(args.data));
+        const all = rows(c);
+        const data = { ...args.data };
+        if (data.id === undefined) data.id = Math.max(0, ...all.map((r) => r.id as number)) + 1;
+        if (data.order === undefined) data.order = Math.max(-1, ...all.map((r) => r.order as number)) + 1;
+        const row = check(toIn(data));
         if (find(c, row.id as number) >= 0) throw new Error(`${key}: id ${row.id} já existe`);
         rows(c).push(row);
         return toOut(row) as T;
@@ -192,6 +198,15 @@ function collection<T>(key: ListKey) {
         const row = check({ ...rows(c)[i], ...toIn(args.data), id: args.where.id });
         rows(c)[i] = row;
         return toOut(row) as T;
+      }),
+    // Nova ordem (lista com todos os ids), gravada de uma vez: ou tudo muda, ou nada.
+    reorder: (ids: number[]) =>
+      mutate((c) => {
+        const all = rows(c);
+        if (ids.length !== all.length || new Set(ids).size !== ids.length || ids.some((id) => find(c, id) < 0)) {
+          throw new Error(`${key}: ordem inválida`);
+        }
+        ids.forEach((id, order) => (all[find(c, id)].order = order));
       }),
     delete: (args: { where: { id: number } }) =>
       mutate((c) => {
@@ -277,18 +292,28 @@ export function applyImport(data: ImportResult, sections: ImportSection[]): Prom
 export const hasImportBackup = (): Promise<boolean> => query(() => existsSync(importBackup()));
 
 // Volta o conteúdo de antes da última importação. false = não há o que desfazer.
+// Cópia ilegível (editada à mão, disco cheio) dá erro com mensagem própria, e a cópia fica onde está.
+export class CorruptBackupError extends Error {}
 export function undoImport(): Promise<boolean> {
   return mutate((c) => {
-    let saved: unknown;
+    let text: string;
     try {
-      saved = JSON.parse(readFileSync(importBackup(), "utf8"));
+      text = readFileSync(importBackup(), "utf8");
     } catch {
       return false;
     }
-    Object.assign(c, schema.parse(saved));
+    const parsed = (() => {
+      try {
+        return schema.safeParse(JSON.parse(text));
+      } catch {
+        return null;
+      }
+    })();
+    if (!parsed?.success) throw new CorruptBackupError("cópia de antes da importação ilegível");
+    Object.assign(c, parsed.data);
     rmSync(importBackup(), { force: true });
     return true;
-  });
+  }, true);
 }
 
 // ---------- Aparência ----------

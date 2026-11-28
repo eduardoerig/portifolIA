@@ -3,10 +3,10 @@ import { absolute } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-// O painel não tem nada para indexar.
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/admin"] },
+    // O painel nunca é publicado (só existe em npm run painel), então não há o que esconder.
+    rules: { userAgent: "*", allow: "/" },
     sitemap: absolute("/sitemap.xml"),
   };
 }

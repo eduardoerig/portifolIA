@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
+import { MAX_BYTES } from "@/lib/uploadLimits";
 import { isStoredKey, validateUpload } from "@/lib/uploads";
 import { headObject, pathOf, uploadsDir } from "@/lib/storage";
 import { isAllowedRequest } from "@/lib/painel";
@@ -11,11 +12,16 @@ export async function PUT(req: Request, { params }: { params: Promise<{ key: str
   if (!isStoredKey(key)) return Response.json({ error: "Arquivo inválido" }, { status: 400 });
   const type = req.headers.get("content-type") ?? "";
   const kind = key.endsWith(".pdf") ? "pdf" : "image";
+  // Recusa antes de ler o corpo quando o próprio navegador já declara um tamanho acima do limite.
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BYTES[kind]) return Response.json({ error: "Arquivo grande demais" }, { status: 400 });
   const body = new Uint8Array(await req.arrayBuffer());
   const check = validateUpload({ type, size: body.byteLength, name: key }, kind);
   if (!check.ok) return Response.json({ error: check.error }, { status: 400 });
   if (await headObject(key)) return Response.json({ error: "Arquivo já existe" }, { status: 409 });
   await mkdir(uploadsDir(), { recursive: true });
-  await writeFile(pathOf(key), body, { flag: "wx" });
+  // Grava num temporário e troca de nome: o Publicar nunca pega uma imagem pela metade.
+  const tmp = `${pathOf(key)}.${process.pid}.part`;
+  await writeFile(tmp, body, { flag: "wx" });
+  await rename(tmp, pathOf(key));
   return Response.json({ ok: true });
 }

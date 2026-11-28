@@ -94,6 +94,29 @@ describe("Importar", () => {
     vi.unstubAllGlobals();
   });
 
+  it("cópia de antes corrompida: explica em vez de dizer que não há o que desfazer", async () => {
+    vi.stubGlobal("confirm", vi.fn(() => true));
+    undoImportNow.mockResolvedValue("corrompido");
+    render(<AdminStatusProvider><ImportPanel canUndo /><Toast /></AdminStatusProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer importação" }));
+    expect(await screen.findByText(/cópia de antes da importação está com erro/)).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
+  it("baixar JSON Resume com erro avisa", async () => {
+    const actions = await import("@/app/(admin)/admin/actions");
+    vi.mocked(actions.exportJsonResume).mockRejectedValue(new Error("x"));
+    ui();
+    fireEvent.click(screen.getByRole("button", { name: "Baixar JSON Resume (PT)" }));
+    expect(await screen.findByText(/Não deu para gerar o arquivo/)).toBeTruthy();
+  });
+
+  it("a prévia avisa que as imagens dos projetos antigos ficam de fora", async () => {
+    ui();
+    choose();
+    expect(await screen.findByText(/imagens dos projetos substituídos/)).toBeTruthy();
+  });
+
   it("arquivo errado mostra o motivo", async () => {
     previewImport.mockResolvedValue({ ok: false, error: "Este .zip não parece uma exportação do LinkedIn" });
     ui();

@@ -2,14 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import type { EditorKind } from "@/lib/adminDraft";
-import { applyImport, db, IMPORT_SECTIONS, readContent, setTheme, undoImport, whenIdle, type ImportSection } from "@/lib/db";
+import { applyImport, CorruptBackupError, db, IMPORT_SECTIONS, readContent, setTheme, undoImport, whenIdle, type ImportSection } from "@/lib/db";
 import type { Theme } from "@/lib/themes";
 import { fromJsonResume, toJsonResume } from "@/lib/importers/jsonResume";
 import { fromLinkedIn } from "@/lib/importers/linkedin";
 import type { ImportResult } from "@/lib/importers/types";
 import { readZip } from "@/lib/importers/zip";
 import { importWarnings } from "@/lib/importers/warnings";
-import { pendingChanges, publish, saveDraftBranch, siteInfo, unpushedCommits, type PublishResult } from "@/lib/git";
+import { pendingChanges, publish, saveDraftBranch, serialGit, siteInfo, unpushedCommits, type PublishResult } from "@/lib/git";
 import { parseForm, schemaFor } from "@/lib/formSchema";
 import { requirePainel } from "@/lib/painel";
 import { TITLE_KEY } from "@/lib/itemTitle";
@@ -182,15 +182,8 @@ export async function saveItem(kind: Kind, form: FormData): Promise<FormState> {
   if (id) {
     await t.update({ where: { id }, data });
   } else {
-    // Os ids não são autoincrementais (o seed fixa os valores): próximo = maior + 1, e vai para o fim da lista.
-    const rows = await t.findMany({ orderBy: ORDER });
-    await t.create({
-      data: {
-        ...data,
-        id: Math.max(0, ...rows.map((r) => r.id)) + 1,
-        order: Math.max(-1, ...rows.map((r) => r.order)) + 1,
-      },
-    });
+    // Sem id e ordem: o db dá o próximo número e põe no fim da lista, dentro da fila de gravação.
+    await t.create({ data });
   }
   refresh();
   return { ok: true };
@@ -220,15 +213,11 @@ export async function duplicateItem(kind: Kind, id: number): Promise<void> {
   const t = table(kind);
   const row = await t.findUnique({ where: { id } });
   if (!row) throw new Error("Item não encontrado");
-  const rows = await t.findMany({ orderBy: ORDER });
   const key = TITLE_KEY[kind];
-  const data: Record<string, unknown> = {
-    ...row,
-    [key]: `${String(row[key] ?? "")} (cópia)`,
-    visible: false,
-    id: Math.max(0, ...rows.map((r) => r.id)) + 1,
-    order: Math.max(-1, ...rows.map((r) => r.order)) + 1,
-  };
+  const { id: _id, order: _order, ...rest } = row;
+  void _id;
+  void _order;
+  const data: Record<string, unknown> = { ...rest, [key]: `${String(row[key] ?? "")} (cópia)`, visible: false };
   if (kind === "project") data.imagePath = null;
   await t.create({ data });
   refresh();
@@ -283,10 +272,8 @@ export async function move(kind: Kind, id: number, dir: "up" | "down"): Promise<
   await requirePainel();
   const t = table(kind);
   const reordered = moveItem(await t.findMany({ orderBy: ORDER }), id, dir);
-  // Regrava a posição de todos (0, 1, 2...): também conserta empates antigos.
-  await db.$transaction(
-    reordered.map((row, order) => t.update({ where: { id: row.id }, data: { order } }) as ReturnType<typeof db.project.update>),
-  );
+  // Regrava a posição de todos (0, 1, 2...) numa gravação só; também conserta empates antigos.
+  await t.reorder(reordered.map((row) => row.id));
   refresh();
 }
 
@@ -310,7 +297,7 @@ export async function publishNow(): Promise<PublishResult & PublishInfo> {
   await requirePainel();
   await whenIdle();
   const when = new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-  const result = await publish(`Atualiza o portfólio (${when})`);
+  const result = await serialGit(() => publish(`Atualiza o portfólio (${when})`));
   return { ...result, ...(await publishInfo()) };
 }
 
@@ -318,7 +305,7 @@ export async function publishNow(): Promise<PublishResult & PublishInfo> {
 export async function backupDraft(): Promise<"saved" | "nothing" | "error"> {
   await requirePainel();
   await whenIdle();
-  return saveDraftBranch();
+  return serialGit(() => saveDraftBranch());
 }
 
 // ---------- Importar e exportar ----------
@@ -361,11 +348,16 @@ export async function applyImportNow(data: ImportResult, sections: ImportSection
   return { ok: true };
 }
 
-export async function undoImportNow(): Promise<boolean> {
+export async function undoImportNow(): Promise<boolean | "corrompido"> {
   await requirePainel();
-  const done = await undoImport();
-  if (done) refresh();
-  return done;
+  try {
+    const done = await undoImport();
+    if (done) refresh();
+    return done;
+  } catch (e) {
+    if (e instanceof CorruptBackupError) return "corrompido";
+    throw e;
+  }
 }
 
 // O conteúdo no formato JSON Resume, para levar a outras ferramentas.

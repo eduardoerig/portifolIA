@@ -14,6 +14,7 @@ export type Table = {
   create(args: { data: Record<string, unknown> }): Promise<unknown>;
   update(args: { where: { id: number }; data: Record<string, unknown> }): Promise<unknown>;
   delete(args: { where: { id: number } }): Promise<unknown>;
+  reorder(ids: number[]): Promise<unknown>;
 };
 
 // Vem do cliente (Server Actions são endpoints públicos): confere em tempo de execução.

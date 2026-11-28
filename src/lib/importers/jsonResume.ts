@@ -44,7 +44,8 @@ export function fromJsonResume(input: unknown): ImportResult {
       company: str(w.name) || str(w.company),
       location: str(w.location),
       period: period(str(w.startDate), str(w.endDate)),
-      current: !str(w.endDate),
+      // Sem data nenhuma não dá para saber se é o emprego atual.
+      current: Boolean(str(w.startDate)) && !str(w.endDate),
       bullets: strs(w.highlights).length ? strs(w.highlights) : lines(str(w.summary)),
     })),
     education: arr(r.education).map((e) => {

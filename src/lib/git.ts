@@ -30,6 +30,20 @@ function git(cwd: string, args: string[], env: Record<string, string> = {}): Pro
   });
 }
 
+// Um comando de publicação por vez (Publicar em duas abas, ou Publicar junto com a cópia de segurança):
+// dois git ao mesmo tempo no mesmo repositório esbarram no index.lock.
+let gitQueue: Promise<unknown> = Promise.resolve();
+export function serialGit<T>(fn: () => Promise<T>): Promise<T> {
+  const run = gitQueue.then(fn);
+  gitQueue = run.catch(() => undefined);
+  return run;
+}
+
+// Commit recusado porque há uma mesclagem (merge) ou um rebase pela metade.
+export function classifyCommitError(text: string): "merging" | "error" {
+  return /during a merge|resolve your current index|unmerged|rebase in progress|you have not concluded your merge/i.test(text) ? "merging" : "error";
+}
+
 // Quem ainda não configurou nome e e-mail no git consegue publicar mesmo assim.
 async function identity(cwd: string): Promise<string[]> {
   const has = await git(cwd, ["config", "user.email"]).then((r) => r.stdout.trim() !== "", () => false);
@@ -46,7 +60,7 @@ export async function pendingChanges(cwd = process.cwd()): Promise<string[]> {
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
     files.push(e.slice(3));
-    if (e[0] === "R" || e[0] === "C") i++; // renomeado: o nome antigo vem na entrada seguinte
+    if ("RC".includes(e[0]) || "RC".includes(e[1])) i++; // renomeado/copiado: o nome antigo vem na entrada seguinte
   }
   return files;
 }
@@ -81,7 +95,7 @@ const DEPLOY_BRANCH = "main";
 
 export type PublishResult =
   | { ok: true; files: number }
-  | { ok: false; reason: "nothing" | "notmain" | PushFailure; detail?: string };
+  | { ok: false; reason: "nothing" | "notmain" | "merging" | PushFailure; detail?: string };
 
 // Um commit só com conteúdo e imagens, enviado para a main no GitHub (que publica o site).
 export async function publish(message: string, cwd = process.cwd()): Promise<PublishResult> {
@@ -98,7 +112,8 @@ export async function publish(message: string, cwd = process.cwd()): Promise<Pub
       // Commit com caminhos: leva só estes, mesmo que haja outra coisa preparada no índice.
       await git(cwd, [...(await identity(cwd)), "commit", "-q", "-m", message, "--", ...paths]);
     } catch (e) {
-      return { ok: false, reason: "error", detail: String((e as { stderr?: string }).stderr || e) };
+      const detail = String((e as { stderr?: string }).stderr || e);
+      return { ok: false, reason: classifyCommitError(detail), detail };
     }
   }
   try {
@@ -140,14 +155,16 @@ export async function saveDraftBranch(cwd = process.cwd()): Promise<"saved" | "n
     const parent =
       remote ??
       (await git(cwd, ["rev-parse", "@{u}"]).then((r) => r.stdout.trim(), () => null)) ??
-      (await git(cwd, ["rev-parse", "HEAD"])).stdout.trim();
-    await git(cwd, ["read-tree", "HEAD"], env);
+      (await git(cwd, ["rev-parse", "--verify", "-q", "HEAD"]).then((r) => r.stdout.trim() || null, () => null));
+    // Repositório ainda sem commit: começa de um índice vazio.
+    const hasHead = await git(cwd, ["rev-parse", "--verify", "-q", "HEAD"]).then(() => true, () => false);
+    await git(cwd, hasHead ? ["read-tree", "HEAD"] : ["read-tree", "--empty"], env);
     await git(cwd, ["add", "-A", "--", ...(await specs(cwd))], env);
     const tree = (await git(cwd, ["write-tree"], env)).stdout.trim();
-    const parentTree = (await git(cwd, ["rev-parse", `${parent}^{tree}`])).stdout.trim();
+    const parentTree = parent ? (await git(cwd, ["rev-parse", `${parent}^{tree}`])).stdout.trim() : null;
     if (tree === parentTree) return "nothing";
     const msg = `Cópia de segurança do painel (${new Date().toISOString().slice(0, 16).replace("T", " ")})`;
-    const commit = (await git(cwd, [...(await identity(cwd)), "commit-tree", tree, "-p", parent, "-m", msg])).stdout.trim();
+    const commit = (await git(cwd, [...(await identity(cwd)), "commit-tree", tree, ...(parent ? ["-p", parent] : []), "-m", msg])).stdout.trim();
     await git(cwd, ["push", "-q", "origin", `${commit}:refs/heads/rascunho`]);
     return "saved";
   } catch {
