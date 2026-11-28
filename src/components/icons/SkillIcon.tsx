@@ -9,7 +9,7 @@ export default function SkillIcon({ name, icon }: { name: string; icon?: SkillIc
   if (data.kind === "brand") {
     return (
       // A cor da marca vai na variável --brand; o CSS decide como pintar em cada tema.
-      <svg className="skill-icon skill-icon-brand" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="skill-icon skill-icon-brand" viewBox={data.box ?? "0 0 24 24"} aria-hidden="true">
         <path d={data.path} style={{ "--brand": data.color } as CSSProperties} />
       </svg>
     );

@@ -180,3 +180,5 @@ As imagens deste README são geradas a partir de `docs/readme/fontes/`.
 ## Licença
 
 [MIT](LICENSE). Use, copie e adapte à vontade.
+
+Os logos das competências vêm do [simple-icons](https://github.com/simple-icons/simple-icons) e do [devicon](https://github.com/devicons/devicon) (ver `src/lib/LICENSE-devicon`). As marcas pertencem aos seus donos.

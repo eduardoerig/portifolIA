@@ -3,7 +3,7 @@
 
 export type GenericIcon = keyof typeof GENERIC_PATHS;
 export type SkillIconData =
-  | { kind: "brand"; path: string; color: string }
+  | { kind: "brand"; path: string; color: string; box?: string }
   | { kind: "generic"; icon: GenericIcon }
   | { kind: "monogram"; text: string };
 

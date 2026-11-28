@@ -2,6 +2,7 @@
 // para o navegador). Ordem: logo da marca (simple-icons) → ícone pelo assunto → iniciais. Sempre há um ícone.
 import * as simpleIcons from "simple-icons";
 import type { SimpleIcon } from "simple-icons";
+import { EXTRA_BOX, EXTRA_BRANDS } from "@/lib/extraBrands";
 import { fallbackIcon, plain, type SkillIconData } from "@/lib/skillIconData";
 
 // Mesmo formato dos slugs do simple-icons: "Node.js" → "nodedotjs", "C++" → "cplusplus", "Tailwind CSS" → "tailwindcss".
@@ -50,8 +51,21 @@ function findBrand(name: string): SimpleIcon | null {
   return null;
 }
 
+// Marcas que o simple-icons não tem (Java, C#, AWS, Azure…): tabela própria em extraBrands.ts.
+function findExtra(name: string) {
+  const k = key(name);
+  const noVersion = key(name.replace(/\s*v?\d+(\.\d+)*\s*$/i, ""));
+  return EXTRA_BRANDS.find((b) => b.keys.includes(k) || b.keys.includes(noVersion)) ?? null;
+}
+
+// Logos da tabela própria têm cores oficiais mais escuras: o limite é maior para não sumirem no tema escuro.
+const brandColor = (hex: string, limit = 0.02) => (luminance(hex) < limit ? "currentColor" : `#${hex}`);
+
 export function resolveSkillIcon(name: string): SkillIconData {
-  const icon = name.trim() ? findBrand(name) : null;
-  if (icon) return { kind: "brand", path: icon.path, color: luminance(icon.hex) < 0.02 ? "currentColor" : `#${icon.hex}` };
+  if (!name.trim()) return fallbackIcon(name);
+  const icon = findBrand(name);
+  if (icon) return { kind: "brand", path: icon.path, color: brandColor(icon.hex) };
+  const extra = findExtra(name);
+  if (extra) return { kind: "brand", path: extra.path, color: brandColor(extra.color.slice(1), 0.05), box: EXTRA_BOX };
   return fallbackIcon(name);
 }
