@@ -20,6 +20,7 @@ describe("dois modos do Next", () => {
     expect(c.pageExtensions).toEqual(["painel.tsx", "painel.ts", "tsx", "ts"]);
     expect(c.experimental?.serverActions?.allowedOrigins).toBeUndefined();
     expect(c.experimental?.serverActions?.bodySizeLimit).toBe("20mb"); // exportação do LinkedIn passa de 1 MB
+    expect(c.devIndicators).toBe(false); // sem o "N" de desenvolvimento no canto do painel
   });
 
   it("painel no Codespaces aceita as ações vindas do endereço encaminhado", () => {
