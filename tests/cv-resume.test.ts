@@ -55,6 +55,11 @@ describe("buildResume", () => {
     expect(r.cv.closing).toEqual([]);
     expect(r.cv.languages).toEqual([]);
   });
+  it("a cor da lateral do PDF vem do tema; sem tema, quase preto", () => {
+    expect(buildResume(fixturePortfolio, NONE, "pt").cv.ink).toBe("#111111");
+    expect(buildResume(fixturePortfolio, { ...NONE, ink: "#13213f" }, "pt").cv.ink).toBe("#13213f");
+  });
+
   it("usa os extras e sabe se há competência em aprendizado", () => {
     const r = buildResume(fixturePortfolio, { ...NONE, fullName: "Ana Maria Exemplo Silva", closing: "**Aberto**" }, "pt");
     expect(r.cv.initials).toBe("AS");

@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import type { EditorKind } from "@/lib/adminDraft";
-import { applyImport, db, IMPORT_SECTIONS, readContent, undoImport, whenIdle, type ImportSection } from "@/lib/db";
+import { applyImport, db, IMPORT_SECTIONS, readContent, setTheme, undoImport, whenIdle, type ImportSection } from "@/lib/db";
+import type { Theme } from "@/lib/themes";
 import { fromJsonResume, toJsonResume } from "@/lib/importers/jsonResume";
 import { fromLinkedIn } from "@/lib/importers/linkedin";
 import type { ImportResult } from "@/lib/importers/types";
@@ -371,4 +372,18 @@ export async function undoImportNow(): Promise<boolean> {
 export async function exportJsonResume(locale: "pt" | "en") {
   await requirePainel();
   return toJsonResume(await readContent(), locale === "en" ? "en" : "pt");
+}
+
+// ---------- Aparência ----------
+
+// Cor e fontes do site, do PDF e do cartão. Só valores da lista (o db recusa o resto).
+export async function saveTheme(theme: Theme): Promise<{ ok: boolean }> {
+  await requirePainel();
+  try {
+    await setTheme(theme);
+  } catch {
+    return { ok: false };
+  }
+  refresh();
+  return { ok: true };
 }

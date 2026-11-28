@@ -1,4 +1,4 @@
-// Modelo visual: barra lateral preta + coluna principal, reproduzindo o currículo feito à mão.
+// Modelo visual: barra lateral escura (na cor do tema) + coluna principal.
 import { Circle, Document, Link, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import type { Dictionary } from "@/i18n/dictionary";
 import { linkLabel, wrapLink, type Resume, type Segment } from "./resume";
@@ -109,7 +109,7 @@ export default function VisualCv({ resume, dict }: { resume: Resume; dict: Dicti
   return (
     <Document title={`${cv.fullName} — CV`} author={cv.fullName} language={cv.locale === "en" ? "en" : "pt-BR"}>
       <Page size="A4" style={s.page}>
-        <View style={s.sideBg} fixed />
+        <View style={[s.sideBg, { backgroundColor: cv.ink }]} fixed />
         <View style={s.side}>
           <View style={s.monogram}>
             <Text style={s.monogramText}>{cv.initials}</Text>
@@ -186,7 +186,7 @@ export default function VisualCv({ resume, dict }: { resume: Resume; dict: Dicti
               <View style={s.jobBody}>
                 <View style={s.jobHead}>
                   <Text style={s.jobRole}>{e.role}</Text>
-                  <Text style={s.period}>{e.period}</Text>
+                  <Text style={[s.period, { backgroundColor: cv.ink }]}>{e.period}</Text>
                 </View>
                 <Text style={s.jobMeta}>{e.company} · {e.location}</Text>
                 {e.bullets.map((b) => (
@@ -207,7 +207,7 @@ export default function VisualCv({ resume, dict }: { resume: Resume; dict: Dicti
                 <Text style={s.cardText}>{p.metric ? `${p.description} ${p.metric}` : p.description}</Text>
                 <View style={s.chips}>
                   {p.stack.map((x) => (
-                    <Text key={x} style={s.stackChip}>{x}</Text>
+                    <Text key={x} style={[s.stackChip, { backgroundColor: cv.ink }]}>{x}</Text>
                   ))}
                 </View>
                 {/* link longo quebra depois de uma "/" em vez de vazar da caixa */}

@@ -10,6 +10,8 @@
   --fg: #e6ebf3;
   --muted: #8b97ab;
   --accent: #3d7bfd;
+  --font-body: var(--font-geist-sans);
+  --font-title: var(--font-unbounded);
   --accent-deep: #1f3a8a;
   --grid: #0b1322;
   --on-accent: #ffffff;
@@ -62,9 +64,10 @@
   --color-fg: var(--fg);
   --color-accent: var(--accent);
   --color-muted: var(--muted);
-  --font-sans: var(--font-geist-sans);
+  /* --font-body e --font-title trocam com o tema (Aparência, lib/themes). */
+  --font-sans: var(--font-body);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-unbounded);
+  --font-display: var(--font-title);
 }
 
 body {

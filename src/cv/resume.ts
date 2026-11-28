@@ -3,7 +3,8 @@ import type { Locale } from "@/i18n/locales";
 import type { Portfolio, Skill } from "@/lib/types";
 
 export type CvLanguage = { name: string; level: string; proficiency: number };
-export type CvExtras = { fullName: string | null; location: string | null; phone: string | null; closing: string | null; languages: CvLanguage[] };
+// ink: cor da lateral e dos destaques do modelo visual (vem do tema; sem tema, quase preto).
+export type CvExtras = { fullName: string | null; location: string | null; phone: string | null; closing: string | null; languages: CvLanguage[]; ink?: string };
 export type Segment = { text: string; bold: boolean };
 export type SkillGroup = { group: string; items: { name: string; learning: boolean }[] };
 export type Resume = Portfolio & {
@@ -18,6 +19,7 @@ export type Resume = Portfolio & {
     skillGroups: SkillGroup[];
     hasLearning: boolean;
     locale: Locale;
+    ink: string;
   };
 };
 
@@ -66,6 +68,7 @@ export function buildResume(p: Portfolio, x: CvExtras, locale: Locale): Resume {
       skillGroups: groupSkills(p.skills),
       hasLearning: p.skills.some((s) => s.level === "learning"),
       locale,
+      ink: x.ink ?? "#111111",
     },
   };
 }

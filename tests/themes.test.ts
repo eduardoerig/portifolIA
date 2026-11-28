@@ -59,3 +59,20 @@ describe("tema no conteudo.json", () => {
     expect(await db.getTheme()).toEqual({ accent: "roxo", font: "tecnica" });
   });
 });
+
+describe("ação de salvar a aparência", () => {
+  const tmp2 = tempContent();
+  afterAll(() => tmp2.cleanup());
+
+  it("grava com o painel ligado e recusa valor fora da lista", async () => {
+    vi.resetModules();
+    vi.doMock("next/cache", () => ({ revalidatePath: vi.fn() }));
+    vi.stubEnv("PAINEL", "1");
+    const actions = await import("@/app/(admin)/admin/actions");
+    const db = await import("@/lib/db");
+    expect(await actions.saveTheme({ accent: "laranja", font: "classica" })).toEqual({ ok: true });
+    expect(await db.getTheme()).toEqual({ accent: "laranja", font: "classica" });
+    expect(await actions.saveTheme({ accent: "x" as Accent, font: "classica" })).toEqual({ ok: false });
+    vi.unstubAllEnvs();
+  });
+});

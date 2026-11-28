@@ -45,6 +45,7 @@ describe("site estático em out/", () => {
     expect(html).toContain(`href="${BASE}/curriculo.pdf"`);
     expect(html).not.toMatch(/(src|href)="\/(uploads|_next|curriculo)/);
     expect(read("en/index.html")).toContain(`href="${BASE}/en/resume.pdf"`);
+    expect(read("index.html")).toContain("html:root{--accent:"); // tema do conteudo.json aplicado
     expect(read("sitemap.xml")).toContain(`${SITE}/en/`);
     expect(read("robots.txt")).toContain(`${SITE}/sitemap.xml`);
   });
