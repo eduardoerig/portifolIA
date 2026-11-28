@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "painel": "node scripts/painel.mjs",
+    "validar": "tsx scripts/validar.ts",
     "build": "next build",
     "lint": "eslint",
     "test": "vitest run",
