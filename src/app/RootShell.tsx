@@ -1,4 +1,4 @@
-import { Fraunces, Geist, Geist_Mono, IBM_Plex_Sans, Source_Sans_3, Space_Grotesk, Unbounded } from "next/font/google";
+import localFont from "next/font/local";
 import { getTheme } from "@/lib/db";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { themeCss } from "@/lib/themes";
@@ -7,15 +7,25 @@ import "./globals.css";
 // Partes comuns aos layouts raiz, (pt)/layout.tsx, (en)/layout.tsx e o do painel.
 // São layouts raiz separados porque cada idioma precisa do seu próprio <html lang>.
 
-// Fontes dos três pares de Aparência (lib/themes). Só o par padrão é pré-carregado; as outras (preload: false)
-// o navegador só baixa se o tema escolhido usar.
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["600", "700"] });
-const sourceSans = Source_Sans_3({ variable: "--font-source-sans", subsets: ["latin"], preload: false });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], preload: false });
-const plex = IBM_Plex_Sans({ variable: "--font-plex", subsets: ["latin"], weight: ["400", "500", "600", "700"], preload: false });
-const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"], preload: false });
+// Fontes dos três pares de Aparência (lib/themes), guardadas no repositório (src/fonts/site, licença OFL de cada uma
+// ao lado): o build não depende do Google Fonts, cuja instabilidade derrubava a publicação.
+// Só o par padrão é pré-carregado; as outras (preload: false) o navegador só baixa se o tema usar.
+const geistSans = localFont({ src: "../fonts/site/geist-latin-wght-normal.woff2", weight: "100 900", variable: "--font-geist-sans" });
+const geistMono = localFont({ src: "../fonts/site/geist-mono-latin-wght-normal.woff2", weight: "100 900", variable: "--font-geist-mono" });
+const unbounded = localFont({ src: "../fonts/site/unbounded-latin-wght-normal.woff2", weight: "200 900", variable: "--font-unbounded" });
+const sourceSans = localFont({ src: "../fonts/site/source-sans-3-latin-wght-normal.woff2", weight: "200 900", variable: "--font-source-sans", preload: false });
+const fraunces = localFont({ src: "../fonts/site/fraunces-latin-wght-normal.woff2", weight: "100 900", variable: "--font-fraunces", preload: false });
+const plex = localFont({
+  src: [
+    { path: "../fonts/site/ibm-plex-sans-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/site/ibm-plex-sans-latin-500-normal.woff2", weight: "500" },
+    { path: "../fonts/site/ibm-plex-sans-latin-600-normal.woff2", weight: "600" },
+    { path: "../fonts/site/ibm-plex-sans-latin-700-normal.woff2", weight: "700" },
+  ],
+  variable: "--font-plex",
+  preload: false,
+});
+const spaceGrotesk = localFont({ src: "../fonts/site/space-grotesk-latin-wght-normal.woff2", weight: "300 700", variable: "--font-space-grotesk", preload: false });
 
 const fontVars = [geistSans, geistMono, unbounded, sourceSans, fraunces, plex, spaceGrotesk].map((f) => f.variable).join(" ");
 
