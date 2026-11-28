@@ -10,6 +10,8 @@ type Result = ({ ok: true; files: number } | { ok: false; reason: Failure; detai
 const BACKUP_ALERT_AFTER = 3;
 
 const REFRESH_MS = 30_000;
+// Outras telas (ex.: Importar) avisam que mudaram o conteúdo, para o contador atualizar na hora.
+export const CONTENT_CHANGED = "portifolia:conteudo-mudou";
 // O GitHub apaga codespace parado em 30 dias mesmo com mudança não publicada: guarda uma cópia na branch "rascunho".
 const BACKUP_MS = 10 * 60_000;
 
@@ -70,9 +72,11 @@ export default function PublishButton({
   useEffect(() => {
     const id = setInterval(refresh, REFRESH_MS);
     window.addEventListener("focus", refresh);
+    window.addEventListener(CONTENT_CHANGED, refresh);
     return () => {
       clearInterval(id);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener(CONTENT_CHANGED, refresh);
     };
   }, [refresh]);
 

@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { applyImportNow, exportJsonResume, previewImport, undoImportNow, type ImportPreview } from "@/app/(admin)/admin/actions";
 import type { ImportSection } from "@/lib/db";
 import { useAdminStatus } from "./AdminStatus";
+import { CONTENT_CHANGED } from "./PublishButton";
 
 const LABELS: [ImportSection, string][] = [
   ["profile", "Perfil"],
@@ -76,6 +77,7 @@ export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) 
     setPreview(null);
     setImported(true);
     notify("Importado! Confira cada seção e traduza para o inglês quando puder.");
+    window.dispatchEvent(new Event(CONTENT_CHANGED));
     router.refresh();
   }
 
@@ -85,6 +87,7 @@ export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) 
     setBusy(false);
     setImported(false);
     notify(done ? "Importação desfeita: o conteúdo voltou a ser o de antes." : "Não há importação para desfazer.");
+    window.dispatchEvent(new Event(CONTENT_CHANGED));
     router.refresh();
   }
 

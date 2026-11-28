@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdminStatusProvider, useAdminStatus } from "@/components/admin/AdminStatus";
-import PublishButton from "@/components/admin/PublishButton";
+import PublishButton, { CONTENT_CHANGED } from "@/components/admin/PublishButton";
 import Toast from "@/components/admin/Toast";
 
 vi.mock("@/app/(admin)/admin/actions", () => ({ publishState: vi.fn(), publishNow: vi.fn(), backupDraft: vi.fn() }));
@@ -99,5 +99,16 @@ describe("botão Publicar", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("atualiza o contador na hora quando outra tela muda o conteúdo (ex.: importar)", async () => {
+    const getState = vi.fn(async () => ({ pending: 0, ...info }));
+    ui({ getState, doPublish: vi.fn() });
+    await waitFor(() => expect(getState).toHaveBeenCalled());
+    const calls = getState.mock.calls.length;
+    getState.mockResolvedValue({ pending: 7, ...info });
+    act(() => void window.dispatchEvent(new Event(CONTENT_CHANGED)));
+    await waitFor(() => expect(getState.mock.calls.length).toBeGreaterThan(calls));
+    expect(await screen.findByRole("button", { name: /Publicar.*7/ })).toBeTruthy();
   });
 });
