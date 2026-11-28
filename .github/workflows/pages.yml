@@ -17,7 +17,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Uma cópia nova do modelo roda este workflow antes de a pessoa ligar o Pages. Em vez de falhar (e mandar
+  # e-mail de erro), confere e explica o que fazer.
+  pages-ligado:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" --silent 2>/dev/null; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Falta ligar o GitHub Pages::Vá em Settings → Pages e, em Source, escolha GitHub Actions. Depois clique em Publicar no painel (ou rode este workflow de novo)."
+            {
+              echo "### Falta ligar o GitHub Pages"
+              echo "Vá em **Settings → Pages** e, em *Source*, escolha **GitHub Actions**."
+              echo "Depois clique em **Publicar** no painel, ou rode este workflow de novo em **Actions → Publicar site → Run workflow**."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   build:
+    needs: pages-ligado
+    if: needs.pages-ligado.outputs.ok == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

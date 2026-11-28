@@ -1,5 +1,6 @@
 import BackgroundShapes from "@/components/BackgroundShapes";
 import DemoBar from "@/components/DemoBar";
+import EditButton from "@/components/EditButton";
 import Nav from "@/components/Nav";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import Contact from "@/components/sections/Contact";
@@ -40,6 +41,7 @@ export default function PortfolioPage({
       </div>
       <RevealOnScroll />
       <DemoBar locale={locale} />
+      <EditButton />
     </>
   );
 }

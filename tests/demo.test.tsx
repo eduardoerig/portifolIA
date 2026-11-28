@@ -52,3 +52,15 @@ describe("primeiros passos no painel", () => {
     expect(screen.getByText(/Publicar/)).toBeTruthy();
   });
 });
+
+describe("botão Editar no painel (só no modo painel)", () => {
+  it("aparece com npm run painel e leva ao painel; no site publicado, nada", async () => {
+    const { default: EditButton } = await import("@/components/EditButton");
+    const { container } = render(<EditButton />);
+    expect(container.innerHTML).toBe("");
+    cleanup();
+    vi.stubEnv("PAINEL", "1");
+    render(<EditButton />);
+    expect(screen.getByRole("link", { name: /Editar no painel/ }).getAttribute("href")).toBe("/admin");
+  });
+});
