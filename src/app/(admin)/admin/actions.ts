@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import type { EditorKind } from "@/lib/adminDraft";
 import { applyImport, CorruptBackupError, db, IMPORT_SECTIONS, readContent, setTheme, undoImport, whenIdle, type ImportSection } from "@/lib/db";
 import type { Theme } from "@/lib/themes";
+import { resolveSkillIcon } from "@/lib/skillIcons";
+import type { SkillIconData } from "@/lib/skillIconData";
 import { fromJsonResume, toJsonResume } from "@/lib/importers/jsonResume";
 import { fromLinkedIn } from "@/lib/importers/linkedin";
 import type { ImportResult } from "@/lib/importers/types";
@@ -378,4 +380,12 @@ export async function saveTheme(theme: Theme): Promise<{ ok: boolean }> {
   }
   refresh();
   return { ok: true };
+}
+
+// ---------- Ícone da competência (prévia ao vivo) ----------
+
+// O painel mostra na hora qual ícone a competência vai ter enquanto a pessoa digita o nome.
+export async function skillIcon(name: string): Promise<SkillIconData> {
+  await requirePainel();
+  return resolveSkillIcon(String(name).slice(0, 80));
 }
