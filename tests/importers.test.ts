@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { parseCsv } from "@/lib/importers/csv";
 import { fromJsonResume, toJsonResume } from "@/lib/importers/jsonResume";
 import { fromLinkedIn } from "@/lib/importers/linkedin";
+import { importWarnings } from "@/lib/importers/warnings";
 import { readZip } from "@/lib/importers/zip";
 
 // ZIP mínimo (o mesmo formato que o LinkedIn entrega): cada arquivo comprimido com deflate, ou guardado.
@@ -57,8 +58,14 @@ describe("ZIP", () => {
     }
   });
 
-  it("arquivo que não é ZIP dá erro claro", () => {
+  it("arquivo que não é ZIP ou ZIP corrompido dá erro claro, em português", () => {
     expect(() => readZip(new TextEncoder().encode("não sou zip"))).toThrow(/não é um arquivo .zip/);
+    const zip = makeZip({ "a.csv": new TextEncoder().encode("x".repeat(500)) });
+    const cut = zip.slice(0, 40); // corta o meio e mantém o fim? não: só o começo
+    expect(() => readZip(cut)).toThrow(/não é um arquivo .zip/);
+    const broken = new Uint8Array(zip);
+    broken.fill(0xff, 30, 60); // estraga os dados comprimidos
+    expect(() => readZip(broken)).toThrow(/não é um arquivo .zip válido|corrompido/);
   });
 });
 
@@ -75,6 +82,29 @@ describe("CSV", () => {
     expect(parseCsv("Notes:\n\"Texto qualquer\"\n\nName,Proficiency\nInglês,Elementary proficiency\n", ["Name"])).toEqual([
       { Name: "Inglês", Proficiency: "Elementary proficiency" },
     ]);
+  });
+});
+
+describe("avisos antes de importar (regras dos formulários)", () => {
+  it("aponta texto acima do limite e obrigatório vazio, com o item", () => {
+    const w = importWarnings({
+      profile: { summary: "x".repeat(1300) },
+      experiences: [{ role: "Dev", company: "Firma", location: "", period: "2020", current: false, bullets: [] }],
+      education: [],
+      skills: [{ name: "Ok", group: "g".repeat(70), level: null }],
+      languages: [],
+      projects: [{ title: "Agenda", description: "d".repeat(700), stack: [], url: null, metric: null }],
+    });
+    expect(w).toEqual([
+      "Perfil: Resumo tem 1300 caracteres (limite 1200).",
+      "Experiências: “Dev”: Local está vazio.",
+      "Competências: “Ok”: Grupo tem 70 caracteres (limite 60).",
+      "Projetos: “Agenda”: Descrição tem 700 caracteres (limite 600).",
+    ]);
+  });
+
+  it("o exemplo da Ana no formato do LinkedIn não gera aviso", () => {
+    expect(importWarnings(fromLinkedIn(readZip(linkedinZip())))).toEqual([]);
   });
 });
 

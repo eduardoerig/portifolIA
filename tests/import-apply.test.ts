@@ -45,6 +45,21 @@ describe("aplicar importação", () => {
     expect(await db.undoImport()).toBe(false);
   });
 
+  it("qualquer edição depois da importação encerra o Desfazer (não volta por cima do que a pessoa editou)", async () => {
+    await db.applyImport(data, ["skills"]);
+    expect(await db.hasImportBackup()).toBe(true);
+    await db.db.profile.update({ where: { id: 1 }, data: { role: "Editado depois" } });
+    expect(await db.hasImportBackup()).toBe(false);
+    expect(await db.undoImport()).toBe(false);
+    expect(disk().profile.role).toBe("Editado depois");
+  });
+
+  it("link que não é http(s) não entra nem se vier direto na gravação", async () => {
+    await db.applyImport({ ...data, profile: { githubUrl: "javascript:alert(1)" }, projects: [{ title: "P", description: "D", stack: [], url: "javascript:x", metric: null }] }, ["profile", "projects"]);
+    expect(disk().projects[0].url).toBeNull();
+    expect(disk().profile.githubUrl).not.toMatch(/^javascript/);
+  });
+
   it("dado inválido não grava nada", async () => {
     const before = readFileSync(tmp.file, "utf8");
     const bad = { ...data, languages: [{ name: "X", level: "Y", proficiency: 9 }] };

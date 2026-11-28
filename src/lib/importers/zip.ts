@@ -3,7 +3,17 @@ import { inflateRawSync } from "node:zlib";
 
 const MAX_TOTAL = 50 * 1024 * 1024; // um .zip que descompacta para mais que isso não é uma exportação de perfil
 
+// Erros de leitura (offsets fora do arquivo, deflate corrompido) viram uma mensagem em português.
 export function readZip(data: Uint8Array): Map<string, Uint8Array> {
+  try {
+    return unzip(data);
+  } catch (e) {
+    if (e instanceof Error && /^O (arquivo|\.zip)/.test(e.message)) throw e;
+    throw new Error("O arquivo não é um arquivo .zip válido (parece corrompido).");
+  }
+}
+
+function unzip(data: Uint8Array): Map<string, Uint8Array> {
   const buf = Buffer.from(data.buffer, data.byteOffset, data.byteLength);
   let end = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - 65535); i--) {

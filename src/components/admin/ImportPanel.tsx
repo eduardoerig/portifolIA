@@ -82,6 +82,7 @@ export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) 
   }
 
   async function undo() {
+    if (!confirm("Desfazer a importação? O conteúdo volta a ser o de antes de importar.")) return;
     setBusy(true);
     const done = await undoImportNow().catch(() => false);
     setBusy(false);
@@ -120,7 +121,8 @@ export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) 
             <p className="mt-1 text-[var(--muted)]">O formato aberto de currículo usado por várias ferramentas (jsonresume.org).</p>
           </div>
         </div>
-        <div>
+        {/* O input fica escondido: o contorno de foco aparece no botão visível. */}
+        <div className="w-fit rounded-lg focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--accent)]">
           <label htmlFor={inputId} className="btn btn-primary cursor-pointer">{busy && !preview ? "Lendo…" : "Escolher arquivo"}</label>
           <input
             id={inputId}
@@ -167,6 +169,14 @@ export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) 
               );
             })}
           </ul>
+          {preview.warnings?.length > 0 && (
+            <div className="text-sm">
+              <p className="font-medium">Depois de importar, ajuste no painel:</p>
+              <ul className="mt-1 list-disc pl-5 text-[var(--muted)]">
+                {preview.warnings.map((w) => <li key={w}>{w}</li>)}
+              </ul>
+            </div>
+          )}
           <p className="text-sm text-[var(--muted)]">
             As seções marcadas substituem o que está no painel hoje, inclusive o conteúdo de exemplo. No perfil, só os campos que vieram são trocados. Dá
             para desfazer logo depois.

@@ -110,11 +110,14 @@ async function write(content: Content) {
 
 // Uma gravação por vez (salvar sozinho + mover na lista podem chegar juntos): cada uma lê o que a anterior gravou.
 let queue: Promise<unknown> = Promise.resolve();
-function mutate<T>(change: (c: Content) => T): Promise<T> {
+// Toda gravação que não é a própria importação encerra o Desfazer da importação: voltar à cópia de antes
+// apagaria, sem aviso, o que a pessoa editou depois.
+function mutate<T>(change: (c: Content) => T, keepImportBackup = false): Promise<T> {
   const run = queue.then(async () => {
     const c = read();
     const result = change(c);
     await write(c);
+    if (!keepImportBackup) rmSync(importBackup(), { force: true });
     return result;
   });
   queue = run.catch(() => undefined);
@@ -235,23 +238,28 @@ export const readContent = (): Promise<Content> => query((c) => c);
 export function applyImport(data: ImportResult, sections: ImportSection[]): Promise<void> {
   return mutate((c) => {
     const next: Partial<Content> = {};
+    const safe = (v: unknown) => (typeof v === "string" && /^https?:\/\//i.test(v.trim()) ? v : null);
     for (const s of sections) {
       if (s === "profile") {
-        const parsed = schema.shape.profile.safeParse({ ...c.profile, ...data.profile, id: 1 });
+        // Os dados voltam do navegador: links passam de novo pela regra http(s).
+        const incoming = { ...data.profile };
+        for (const k of ["githubUrl", "linkedinUrl"] as const) if (k in incoming && !safe(incoming[k])) delete incoming[k];
+        const parsed = schema.shape.profile.safeParse({ ...c.profile, ...incoming, id: 1 });
         if (!parsed.success) throw new Error(`profile: ${parsed.error.issues[0].path.join(".")}: ${parsed.error.issues[0].message}`);
         next.profile = parsed.data;
         continue;
       }
       const element = (schema.shape[s] as unknown as z.ZodArray<z.ZodObject>).element;
       next[s] = (data[s] as Record<string, unknown>[]).map((row, i) => {
-        const parsed = element.safeParse({ ...row, id: i + 1, order: i, visible: true });
+        const clean = "url" in row ? { ...row, url: safe(row.url) } : row;
+        const parsed = element.safeParse({ ...clean, id: i + 1, order: i, visible: true });
         if (!parsed.success) throw new Error(`${s}.${i}: ${parsed.error.issues[0].path.join(".")}: ${parsed.error.issues[0].message}`);
         return parsed.data;
       }) as never;
     }
     writeFileSync(importBackup(), JSON.stringify(c, null, 2) + "\n");
     Object.assign(c, next);
-  });
+  }, true);
 }
 
 // Há uma importação que ainda dá para desfazer?

@@ -29,7 +29,7 @@ const counts = { profile: 2, experiences: 1, education: 0, skills: 2, languages:
 
 beforeEach(() => {
   vi.clearAllMocks();
-  previewImport.mockResolvedValue({ ok: true, source: "linkedin", data, counts });
+  previewImport.mockResolvedValue({ ok: true, source: "linkedin", data, counts, warnings: [] });
   applyImportNow.mockResolvedValue({ ok: true });
   undoImportNow.mockResolvedValue(true);
 });
@@ -64,15 +64,34 @@ describe("Importar", () => {
     fireEvent.click(screen.getByRole("button", { name: /Importar 2 seções/ }));
     await waitFor(() => expect(applyImportNow).toHaveBeenCalledWith(data, ["profile", "experiences"]));
     expect(refresh).toHaveBeenCalled();
+    vi.stubGlobal("confirm", vi.fn(() => true));
     fireEvent.click(await screen.findByRole("button", { name: "Desfazer importação" }));
     await waitFor(() => expect(undoImportNow).toHaveBeenCalled());
     expect(await screen.findByText(/Importação desfeita/)).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 
   it("voltando à página depois de importar, o Desfazer continua lá", async () => {
+    vi.stubGlobal("confirm", vi.fn(() => true));
     render(<AdminStatusProvider><ImportPanel canUndo /><Toast /></AdminStatusProvider>);
     fireEvent.click(screen.getByRole("button", { name: "Desfazer importação" }));
     await waitFor(() => expect(undoImportNow).toHaveBeenCalled());
+    vi.unstubAllGlobals();
+  });
+
+  it("mostra os avisos do que precisa ajustar depois", async () => {
+    previewImport.mockResolvedValue({ ok: true, source: "linkedin", data, counts, warnings: ["Perfil: Resumo tem 1300 caracteres (limite 1200)."] });
+    ui();
+    choose();
+    expect(await screen.findByText(/Resumo tem 1300 caracteres/)).toBeTruthy();
+  });
+
+  it("desfazer pede confirmação", async () => {
+    vi.stubGlobal("confirm", vi.fn(() => false));
+    render(<AdminStatusProvider><ImportPanel canUndo /><Toast /></AdminStatusProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Desfazer importação" }));
+    expect(undoImportNow).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it("arquivo errado mostra o motivo", async () => {

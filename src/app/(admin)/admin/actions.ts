@@ -7,6 +7,7 @@ import { fromJsonResume, toJsonResume } from "@/lib/importers/jsonResume";
 import { fromLinkedIn } from "@/lib/importers/linkedin";
 import type { ImportResult } from "@/lib/importers/types";
 import { readZip } from "@/lib/importers/zip";
+import { importWarnings } from "@/lib/importers/warnings";
 import { pendingChanges, publish, saveDraftBranch, siteInfo, unpushedCommits, type PublishResult } from "@/lib/git";
 import { parseForm, schemaFor } from "@/lib/formSchema";
 import { requirePainel } from "@/lib/painel";
@@ -324,7 +325,7 @@ export async function backupDraft(): Promise<"saved" | "nothing" | "error"> {
 const MAX_IMPORT = 20 * 1024 * 1024;
 
 export type ImportPreview =
-  | { ok: true; source: "linkedin" | "jsonresume"; data: ImportResult; counts: Record<ImportSection, number> }
+  | { ok: true; source: "linkedin" | "jsonresume"; data: ImportResult; counts: Record<ImportSection, number>; warnings: string[] }
   | { ok: false; error: string };
 
 // Lê o arquivo enviado (exportação do LinkedIn em .zip ou JSON Resume em .json) e devolve o que entraria.
@@ -340,7 +341,7 @@ export async function previewImport(form: FormData): Promise<ImportPreview> {
     const counts = Object.fromEntries(
       IMPORT_SECTIONS.map((s) => [s, s === "profile" ? Object.keys(data.profile).length : data[s].length]),
     ) as Record<ImportSection, number>;
-    return { ok: true, source: zip ? "linkedin" : "jsonresume", data, counts };
+    return { ok: true, source: zip ? "linkedin" : "jsonresume", data, counts, warnings: importWarnings(data) };
   } catch (e) {
     return { ok: false, error: e instanceof SyntaxError ? "O arquivo não é um .json válido." : (e as Error).message };
   }
