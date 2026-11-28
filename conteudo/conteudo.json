@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "theme": {
+    "accent": "azul",
+    "font": "moderna"
+  },
   "profile": {
     "id": 1,
     "name": "Ana Exemplo",

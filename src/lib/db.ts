@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
 import type { ImportResult } from "@/lib/importers/types";
+import { ACCENTS, DEFAULT_THEME, FONTS, type Accent, type FontPair, type Theme } from "@/lib/themes";
 
 // O conteúdo do site mora em conteudo/conteudo.json, dentro do repositório: o painel grava aqui e o build lê
 // daqui. A forma imita o pedaço do cliente de banco que o código usa (findMany, update...), para o resto
@@ -13,8 +14,17 @@ const list = z.array(z.string());
 const optList = z.array(z.string()).nullable().default(null);
 const base = { id: z.number().int(), order: z.number().int(), visible: z.boolean().default(true) };
 
+const theme = z
+  .object({
+    accent: z.enum(Object.keys(ACCENTS) as [Accent, ...Accent[]]).default(DEFAULT_THEME.accent),
+    font: z.enum(Object.keys(FONTS) as [FontPair, ...FontPair[]]).default(DEFAULT_THEME.font),
+  })
+  .default(DEFAULT_THEME);
+
 const schema = z.object({
   version: z.literal(1),
+  // Aparência escolhida no painel. Arquivos antigos, sem o campo, usam o padrão.
+  theme,
   profile: z.object({
     id: z.literal(1),
     name: text,
@@ -277,5 +287,16 @@ export function undoImport(): Promise<boolean> {
     Object.assign(c, schema.parse(saved));
     rmSync(importBackup(), { force: true });
     return true;
+  });
+}
+
+// ---------- Aparência ----------
+
+export const getTheme = (): Promise<Theme> => query((c) => c.theme);
+
+export async function setTheme(t: Theme): Promise<void> {
+  const parsed = theme.parse(t); // valida antes de entrar na fila: valor fora da lista não grava nada
+  await mutate((c) => {
+    c.theme = parsed;
   });
 }
