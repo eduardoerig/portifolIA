@@ -29,6 +29,8 @@ currículo (PDF, texto ou LinkedIn) para colar: isso poupa a maior parte das per
   O jeito mais simples é a pessoa enviar a foto pelo painel.
 - Limites de tamanho e campos obrigatórios estão em `src/lib/formModel.ts` (os mesmos do painel).
 
+O exemplo abaixo tem comentários só para explicar: **o arquivo de verdade é JSON puro, sem comentários**.
+
 ```jsonc
 {
   "version": 1,
@@ -53,7 +55,8 @@ currículo (PDF, texto ou LinkedIn) para colar: isso poupa a maior parte das per
 
 ## Antes de terminar
 
-1. Rode `npm run validar`. Ele aponta campo obrigatório vazio e texto acima do limite. Corrija até aparecer "tudo certo".
+1. Rode `npm run validar`. Ele aponta JSON quebrado (erro), campo obrigatório vazio, texto acima do limite e cor ou fonte
+   que não existe (avisos). Corrija até aparecer "tudo certo".
 2. Rode `npm test` se você mexeu em qualquer coisa além do `conteudo.json`.
 3. Mostre o resultado: `npm run painel` abre o painel e a prévia do site em http://localhost:3000.
 4. Para publicar: o botão **Publicar** do painel, ou um commit de `conteudo/` e `public/uploads/` na branch `main`.

@@ -46,6 +46,8 @@ describe("site estático em out/", () => {
     expect(html).not.toMatch(/(src|href)="\/(uploads|_next|curriculo)/);
     expect(read("en/index.html")).toContain(`href="${BASE}/en/resume.pdf"`);
     expect(read("index.html")).toContain("html:root{--accent:"); // tema do conteudo.json aplicado
+    // Só as fontes do tema padrão são pré-carregadas: as outras só baixam se o tema usar.
+    expect((read("index.html").match(/rel="preload"[^>]*as="font"/g) ?? []).length).toBeLessThanOrEqual(4);
     expect(read("sitemap.xml")).toContain(`${SITE}/en/`);
     expect(read("robots.txt")).toContain(`${SITE}/sitemap.xml`);
   });

@@ -50,6 +50,7 @@ describe("tema no conteudo.json", () => {
   afterAll(() => tmp.cleanup());
 
   it("arquivo sem tema usa o padrão; salvar grava e valida", async () => {
+    process.env.CONTENT_FILE = tmp.file;
     vi.resetModules();
     const db = await import("@/lib/db");
     expect(await db.getTheme()).toEqual(DEFAULT_THEME);
@@ -60,11 +61,28 @@ describe("tema no conteudo.json", () => {
   });
 });
 
+describe("tema com erro de digitação no arquivo", () => {
+  const tmp3 = tempContent();
+  afterAll(() => tmp3.cleanup());
+
+  it("valor desconhecido cai no padrão em vez de derrubar o site", async () => {
+    const { readFileSync, writeFileSync } = await import("node:fs");
+    const c = JSON.parse(readFileSync(tmp3.file, "utf8"));
+    c.theme = { accent: "blue", font: "serif" };
+    writeFileSync(tmp3.file, JSON.stringify(c));
+    process.env.CONTENT_FILE = tmp3.file; // cada describe tem seu arquivo; o último criado ganharia
+    vi.resetModules();
+    const db = await import("@/lib/db");
+    expect(await db.getTheme()).toEqual(DEFAULT_THEME);
+  });
+});
+
 describe("ação de salvar a aparência", () => {
   const tmp2 = tempContent();
   afterAll(() => tmp2.cleanup());
 
   it("grava com o painel ligado e recusa valor fora da lista", async () => {
+    process.env.CONTENT_FILE = tmp2.file;
     vi.resetModules();
     vi.doMock("next/cache", () => ({ revalidatePath: vi.fn() }));
     vi.stubEnv("PAINEL", "1");

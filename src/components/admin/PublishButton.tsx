@@ -102,8 +102,11 @@ export default function PublishButton({
       }
       const r = await doPublish();
       if (r.ok) {
-        const url = r.actionsUrl;
-        notify("Publicado! O site atualiza em 1–2 minutos.", url ? { label: "Ver andamento", run: () => window.open(url, "_blank", "noopener") } : undefined);
+        const site = r.siteUrl;
+        notify(
+          "Publicado! O site atualiza em 1–2 minutos. Se não mudar em 5 minutos, confira no GitHub: Settings → Pages → Source: GitHub Actions.",
+          site ? { label: "Abrir meu site", run: () => window.open(site, "_blank", "noopener") } : undefined,
+        );
       } else setError(failureText(r.reason, r.codespace));
     } catch {
       setError(failureText("error", false));

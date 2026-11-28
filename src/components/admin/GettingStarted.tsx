@@ -3,7 +3,7 @@ import Link from "next/link";
 // Aparece no topo do painel enquanto o conteúdo ainda é o de exemplo: o caminho mais curto até o site no ar.
 export default function GettingStarted() {
   const steps: [string, string, string][] = [
-    ["/admin/importar", "Traga seu currículo", "do LinkedIn ou de um JSON Resume, em um minuto."],
+    ["/admin/importar", "Traga seu currículo", "do LinkedIn (o arquivo chega por e-mail) ou de um JSON Resume. Enquanto espera, dá para preencher à mão."],
     ["/admin", "Revise o perfil", "nome, cargo, resumo e foto (aqui embaixo)."],
     ["/admin/aparencia", "Escolha cor e fontes", "do seu jeito."],
   ];

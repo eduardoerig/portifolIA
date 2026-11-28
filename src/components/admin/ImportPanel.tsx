@@ -113,7 +113,7 @@ export default function ImportPanel({ canUndo = false }: { canUndo?: boolean }) 
             <ol className="mt-1 list-decimal pl-5 text-[var(--muted)]">
               <li>No LinkedIn: Configurações → Privacidade de dados → Obter uma cópia dos seus dados.</li>
               <li>Marque “Quer algo em particular?” e escolha Perfil, Cargos, Formação acadêmica, Competências, Idiomas e Projetos.</li>
-              <li>Em uns 10 minutos chega o link do .zip. Envie o arquivo aqui, sem descompactar.</li>
+              <li>O LinkedIn manda o link do .zip por e-mail, em minutos ou em algumas horas. Envie o arquivo aqui, sem descompactar. Enquanto isso, dá para preencher à mão.</li>
             </ol>
           </div>
           <div className="text-sm">

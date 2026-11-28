@@ -11,6 +11,7 @@ import Projects from "@/components/sections/Projects";
 import Skills from "@/components/sections/Skills";
 import type { Dictionary } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/locales";
+import type { Theme } from "@/lib/themes";
 import type { Portfolio } from "@/lib/types";
 
 // A página pública inteira, igual nos dois idiomas: muda só o conteúdo e os textos.
@@ -18,10 +19,12 @@ export default function PortfolioPage({
   portfolio,
   dict,
   locale,
+  theme,
 }: {
   portfolio: Portfolio;
   dict: Dictionary;
   locale: Locale;
+  theme: Theme;
 }) {
   return (
     <>
@@ -40,7 +43,7 @@ export default function PortfolioPage({
         </main>
       </div>
       <RevealOnScroll />
-      <DemoBar locale={locale} />
+      <DemoBar locale={locale} theme={theme} />
       <EditButton />
     </>
   );

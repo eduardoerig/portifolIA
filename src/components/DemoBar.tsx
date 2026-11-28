@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Locale } from "@/i18n/locales";
-import { ACCENTS, DEFAULT_THEME, FONTS, themeCss, type Accent, type FontPair } from "@/lib/themes";
+import { ACCENTS, FONTS, themeCss, type Accent, type FontPair, type Theme } from "@/lib/themes";
 
 // Faixa da demo pública: chama para criar o próprio portfólio e deixa testar os temas ao vivo.
 // Só aparece quando o build tem NEXT_PUBLIC_DEMO=1 (o workflow liga isso apenas no repositório modelo).
@@ -11,11 +11,12 @@ const TEXT = {
   en: { label: "This is a portifolIA example", color: "Color", font: "Font", cta: "Create yours, free →" },
 };
 
-export default function DemoBar({ locale }: { locale: Locale }) {
-  const [theme, setTheme] = useState(DEFAULT_THEME);
+export default function DemoBar({ locale, theme: initial }: { locale: Locale; theme: Theme }) {
+  const [theme, setTheme] = useState(initial);
   if (process.env.NEXT_PUBLIC_DEMO !== "1") return null;
   const t = TEXT[locale];
-  const url = process.env.NEXT_PUBLIC_TEMPLATE_URL || "https://github.com/eduardoerig/portifolIA";
+  // /generate abre direto a tela de criar a cópia do modelo.
+  const url = `${process.env.NEXT_PUBLIC_TEMPLATE_URL || "https://github.com/eduardoerig/portifolIA"}/generate`;
 
   // Um <style> por cima do tema da página: troca cores e fontes sem recarregar.
   function apply(next: typeof theme) {

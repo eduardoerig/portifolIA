@@ -27,17 +27,22 @@ jobs:
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
+        # build_type "workflow" = Source: GitHub Actions. 404 = Pages desligado; "legacy" = Deploy from a branch.
+        # Outro erro (instabilidade da API) segue em frente: melhor tentar publicar do que pular sem avisar.
         run: |
-          if gh api "repos/${{ github.repository }}/pages" --silent 2>/dev/null; then
+          out=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>&1) || true
+          if [ "$out" = "workflow" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
-          else
+          elif echo "$out" | grep -q "404" || [ "$out" = "legacy" ]; then
             echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Falta ligar o GitHub Pages::Vá em Settings → Pages e, em Source, escolha GitHub Actions. Depois clique em Publicar no painel (ou rode este workflow de novo)."
+            echo "::warning title=Falta ligar o GitHub Pages::Vá em Settings → Pages e, em Source, escolha GitHub Actions. Depois clique em Publicar no painel (ou rode este workflow de novo)."
             {
               echo "### Falta ligar o GitHub Pages"
-              echo "Vá em **Settings → Pages** e, em *Source*, escolha **GitHub Actions**."
+              echo "Vá em **Settings → Pages** e, em *Source*, escolha **GitHub Actions** (salva sozinho)."
               echo "Depois clique em **Publicar** no painel, ou rode este workflow de novo em **Actions → Publicar site → Run workflow**."
             } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
 
   build:
@@ -51,6 +56,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Primeiro a conferência do conteúdo, com mensagem em português (ex.: JSON colado com erro).
+      - run: npm run validar
       - run: npm test
       - id: pages
         uses: actions/configure-pages@v6

@@ -41,9 +41,9 @@ describe("botão Publicar", () => {
     const doPublish = vi.fn(async () => (order.push("publicou"), { ok: true as const, files: 3, ...info }));
     ui({ getState: state(3), doPublish }, leave);
     fireEvent.click(await screen.findByRole("button", { name: /Publicar.*3/ }));
-    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/Publicado!.*1–2 minutos/));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/Publicado!.*1–2 minutos.*Settings → Pages/));
     expect(order).toEqual(["salvou", "publicou"]);
-    expect(screen.getByRole("button", { name: "Ver andamento" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Abrir meu site" })).toBeTruthy();
   });
 
   it("edição aberta com erro: não publica e explica", async () => {

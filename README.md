@@ -40,17 +40,24 @@ LinkedIn) e clica em **Publicar**. O GitHub coloca o site no ar, de graça, com 
 
 <img alt="1. Copie o modelo, 2. Abra o painel, 3. Publique" src="docs/readme/passos.png">
 
-1. **Copie o modelo.** Clique em [**Use this template → Create a new repository**](https://github.com/eduardoerig/portifolIA/generate)
-   e dê o nome `seu-usuario.github.io`. Com esse nome, o site fica em `https://seu-usuario.github.io`.
-   Com outro nome, ele fica em `https://seu-usuario.github.io/nome-do-repositorio`.
-2. **Ligue a publicação** (uma vez só). No repositório novo, vá em **Settings → Pages** e, em *Source*, escolha **GitHub Actions**.
-3. **Abra o painel.** Clique em **Code → Codespaces → Create codespace on main**. Em um ou dois minutos o painel abre
-   sozinho numa aba nova. É de graça dentro da cota mensal do GitHub, e você não instala nada.
-   - Se o VS Code perguntar se você confia nos autores dos arquivos, clique em **Confiar**: os arquivos são os do seu repositório.
-   - Se o navegador bloquear a aba nova, abra a aba **Portas** e clique no endereço da porta 3000.
-4. **Comece por aqui.** O painel mostra o caminho: importar o currículo, revisar o perfil e escolher a aparência.
-   Tudo salva sozinho.
-5. **Clique em Publicar.** Em um ou dois minutos o site está no ar, com o currículo em PDF.
+Você só precisa de uma [conta gratuita no GitHub](https://github.com/signup).
+
+1. **Copie o modelo.**
+   - Clique em [**Use this template → Create a new repository**](https://github.com/eduardoerig/portifolIA/generate),
+     dê o nome `seu-usuario.github.io` e deixe **Public** (o GitHub Pages grátis exige repositório público).
+     Com esse nome, o site fica em `https://seu-usuario.github.io`; com outro, em `https://seu-usuario.github.io/nome-do-repositorio`.
+   - No repositório novo, vá em **Settings → Pages** e, em *Source*, escolha **GitHub Actions** (salva sozinho).
+     No celular, *Settings* fica no menu **···** do repositório.
+2. **Abra o painel e preencha.**
+   - Clique em **Code → Codespaces → Create codespace on main**. Na primeira vez leva um ou dois minutos; é grátis
+     dentro da cota mensal do GitHub e você não instala nada.
+   - Se o VS Code perguntar se você confia nos autores dos arquivos, clique em **Confiar**: são os arquivos do seu repositório.
+   - Abre uma aba com o site de exemplo. Clique em **✎ Editar no painel**. (Se a aba não abrir, vá na aba **Portas**
+     do VS Code e clique no endereço da porta 3000.)
+   - O painel mostra o caminho em **Comece por aqui**: importar o currículo, revisar o perfil e escolher a aparência. Tudo salva sozinho.
+   - Deixe o terminal do VS Code aberto: é ele que mantém o painel ligado. Se fechar, abra um terminal e digite `npm run painel`.
+3. **Clique em Publicar.** Em um ou dois minutos o site está no ar, com o currículo em PDF. O aviso traz o botão
+   **Abrir meu site**.
 
 Quer só experimentar antes? [Abra o painel de exemplo no Codespaces](https://codespaces.new/eduardoerig/portifolIA?quickstart=1).
 Ali dá para mexer à vontade, mas só a sua cópia publica.
@@ -122,7 +129,15 @@ Deixe os campos em inglês vazios: o site mostra o texto em português até voc�
 
 <details><summary><b>Como atualizo depois?</b></summary>
 
-Abra o painel de novo (Code → Codespaces → o mesmo codespace ou um novo), edite e clique em **Publicar**.
+Abra o painel de novo (Code → Codespaces → o mesmo codespace) e clique em **Publicar** depois de editar. Se o codespace
+sumiu (o GitHub apaga os parados há 30 dias), crie outro: tudo o que você publicou está salvo no repositório, e o que
+ficou sem publicar está na branch `rascunho`.
+</details>
+
+<details><summary><b>Publiquei e o site não apareceu.</b></summary>
+
+Confira **Settings → Pages → Source: GitHub Actions**. Depois, em **Actions → Publicar site**, a última execução
+mostra o que aconteceu, em português. Rode de novo em **Run workflow** se precisar.
 </details>
 
 ## No seu computador (opcional)

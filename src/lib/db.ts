@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
 import type { ImportResult } from "@/lib/importers/types";
-import { ACCENTS, DEFAULT_THEME, FONTS, type Accent, type FontPair, type Theme } from "@/lib/themes";
+import { ACCENTS, DEFAULT_THEME, FONTS, isAccent, isFont, type Accent, type FontPair, type Theme } from "@/lib/themes";
 
 // O conteúdo do site mora em conteudo/conteudo.json, dentro do repositório: o painel grava aqui e o build lê
 // daqui. A forma imita o pedaço do cliente de banco que o código usa (findMany, update...), para o resto
@@ -16,8 +16,9 @@ const base = { id: z.number().int(), order: z.number().int(), visible: z.boolean
 
 const theme = z
   .object({
-    accent: z.enum(Object.keys(ACCENTS) as [Accent, ...Accent[]]).default(DEFAULT_THEME.accent),
-    font: z.enum(Object.keys(FONTS) as [FontPair, ...FontPair[]]).default(DEFAULT_THEME.font),
+    // .catch: valor desconhecido (ex.: "blue" digitado à mão) usa o padrão em vez de derrubar o site.
+    accent: z.enum(Object.keys(ACCENTS) as [Accent, ...Accent[]]).catch(DEFAULT_THEME.accent),
+    font: z.enum(Object.keys(FONTS) as [FontPair, ...FontPair[]]).catch(DEFAULT_THEME.font),
   })
   .default(DEFAULT_THEME);
 
@@ -295,7 +296,9 @@ export function undoImport(): Promise<boolean> {
 export const getTheme = (): Promise<Theme> => query((c) => c.theme);
 
 export async function setTheme(t: Theme): Promise<void> {
-  const parsed = theme.parse(t); // valida antes de entrar na fila: valor fora da lista não grava nada
+  // Recusa valor fora da lista (o .catch do arquivo só protege a leitura).
+  if (!isAccent(t?.accent) || !isFont(t?.font)) throw new Error("Tema inválido");
+  const parsed = { accent: t.accent, font: t.font };
   await mutate((c) => {
     c.theme = parsed;
   });

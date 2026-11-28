@@ -14,15 +14,16 @@ afterEach(() => {
 
 describe("faixa da demo", () => {
   it("só aparece na demo pública (NEXT_PUBLIC_DEMO=1); nas cópias, nada", () => {
-    const { container } = render(<DemoBar locale="pt" />);
+    const { container } = render(<DemoBar locale="pt" theme={{ accent: "azul", font: "moderna" }} />);
     expect(container.innerHTML).toBe("");
   });
 
   it("leva para o modelo e troca o tema ao vivo", () => {
     vi.stubEnv("NEXT_PUBLIC_DEMO", "1");
     vi.stubEnv("NEXT_PUBLIC_TEMPLATE_URL", "https://github.com/eduardoerig/portifolIA");
-    render(<DemoBar locale="pt" />);
-    expect(screen.getByRole("link", { name: /Crie o seu/ }).getAttribute("href")).toBe("https://github.com/eduardoerig/portifolIA");
+    render(<DemoBar locale="pt" theme={{ accent: "rosa", font: "moderna" }} />);
+    expect(screen.getByRole("link", { name: /Crie o seu/ }).getAttribute("href")).toBe("https://github.com/eduardoerig/portifolIA/generate");
+    expect((screen.getByLabelText("Cor") as HTMLSelectElement).value).toBe("rosa"); // começa no tema do site
     fireEvent.change(screen.getByLabelText("Cor"), { target: { value: "verde" } });
     expect(document.getElementById("demo-theme")?.textContent).toContain(ACCENTS.verde.dark.accent);
     fireEvent.change(screen.getByLabelText("Fonte"), { target: { value: "tecnica" } });
@@ -31,7 +32,7 @@ describe("faixa da demo", () => {
 
   it("em inglês fala inglês", () => {
     vi.stubEnv("NEXT_PUBLIC_DEMO", "1");
-    render(<DemoBar locale="en" />);
+    render(<DemoBar locale="en" theme={{ accent: "azul", font: "moderna" }} />);
     expect(screen.getByRole("link", { name: /Create yours/ })).toBeTruthy();
   });
 });
