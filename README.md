@@ -84,6 +84,7 @@ de fontes (moderna, clássica ou técnica). Todas as combinações têm contrast
   </tr>
 </table>
 
+- **Ícone em toda competência, sem procurar:** digite "React" e vem o logo; "Liderança" ou "Excel" ganham um ícone do assunto; o resto, as iniciais num selo.
 - **Salva sozinho** e guarda o que você digitou mesmo se a internet cair.
 - **Avisa antes de você errar:** campo obrigatório, link inválido, texto longo demais.
 - **Cópia de segurança automática** no Codespaces, porque o GitHub apaga codespaces parados há 30 dias.
