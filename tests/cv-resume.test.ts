@@ -6,13 +6,13 @@ const NONE: CvExtras = { fullName: null, location: null, phone: null, closing: n
 
 describe("nome", () => {
   it("divide na primeira metade arredondada para cima", () => {
-    expect(splitName("Ana Maria Exemplo Silva")).toEqual(["Ana Maria", "Exemplo Silva"]);
-    expect(splitName("Ana Maria Silva")).toEqual(["Ana Maria", "Silva"]);
-    expect(splitName("Ana")).toEqual(["Ana", ""]);
+    expect(splitName("Brian Lucas Exemplo Silva")).toEqual(["Brian Lucas", "Exemplo Silva"]);
+    expect(splitName("Brian Lucas Silva")).toEqual(["Brian Lucas", "Silva"]);
+    expect(splitName("Brian")).toEqual(["Brian", ""]);
   });
   it("monograma usa o primeiro e o último nome", () => {
-    expect(initials("Ana Maria Exemplo Silva")).toBe("AS");
-    expect(initials("Ana")).toBe("A");
+    expect(initials("Brian Lucas Exemplo Silva")).toBe("BS");
+    expect(initials("Brian")).toBe("B");
   });
 });
 
@@ -48,8 +48,8 @@ describe("groupSkills", () => {
 describe("buildResume", () => {
   it("sem nome completo usa o nome do site; extras vazios ficam nulos", () => {
     const r = buildResume(fixturePortfolio, NONE, "pt");
-    expect(r.cv.fullName).toBe("Ana Exemplo");
-    expect(r.cv.nameLines).toEqual(["Ana", "Exemplo"]);
+    expect(r.cv.fullName).toBe("Brian Exemplo");
+    expect(r.cv.nameLines).toEqual(["Brian", "Exemplo"]);
     expect(r.cv.location).toBeNull();
     expect(r.cv.phone).toBeNull();
     expect(r.cv.closing).toEqual([]);
@@ -61,8 +61,8 @@ describe("buildResume", () => {
   });
 
   it("usa os extras e sabe se há competência em aprendizado", () => {
-    const r = buildResume(fixturePortfolio, { ...NONE, fullName: "Ana Maria Exemplo Silva", closing: "**Aberto**" }, "pt");
-    expect(r.cv.initials).toBe("AS");
+    const r = buildResume(fixturePortfolio, { ...NONE, fullName: "Brian Lucas Exemplo Silva", closing: "**Aberto**" }, "pt");
+    expect(r.cv.initials).toBe("BS");
     expect(r.cv.closing).toEqual([{ text: "Aberto", bold: true }]);
     expect(r.cv.hasLearning).toBe(true);
     const semAprender = { ...fixturePortfolio, skills: fixturePortfolio.skills.map((s) => ({ ...s, level: null })) };
@@ -72,8 +72,8 @@ describe("buildResume", () => {
 
 describe("cvFilename e linkLabel", () => {
   it("nome do arquivo com primeiro e último nome, sem acento", () => {
-    expect(cvFilename("Ana Maria Exemplo Silva", "pt", false)).toBe("CV_Ana_Silva_PT.pdf");
-    expect(cvFilename("Ana Maria Exemplo Silva", "en", true)).toBe("CV_Ana_Silva_EN_simples.pdf");
+    expect(cvFilename("Brian Lucas Exemplo Silva", "pt", false)).toBe("CV_Brian_Silva_PT.pdf");
+    expect(cvFilename("Brian Lucas Exemplo Silva", "en", true)).toBe("CV_Brian_Silva_EN_simples.pdf");
     expect(cvFilename("João Élio", "pt", false)).toBe("CV_Joao_Elio_PT.pdf");
   });
   it("letras que não viram ASCII somem do nome do arquivo (o cabeçalho HTTP não aceita)", () => {
@@ -81,16 +81,16 @@ describe("cvFilename e linkLabel", () => {
     expect(cvFilename("Иван", "en", false)).toBe("CV_EN.pdf");
   });
   it("link sem protocolo nem barra final", () => {
-    expect(linkLabel("https://github.com/ana-exemplo/x/")).toBe("github.com/ana-exemplo/x");
-    expect(linkLabel("https://www.linkedin.com/in/ana-exemplo")).toBe("linkedin.com/in/ana-exemplo");
+    expect(linkLabel("https://github.com/brian-exemplo/x/")).toBe("github.com/brian-exemplo/x");
+    expect(linkLabel("https://www.linkedin.com/in/brian-exemplo")).toBe("linkedin.com/in/brian-exemplo");
   });
 });
 
 describe("wrapLink", () => {
   it("link curto fica igual; longo quebra depois da última / que cabe", () => {
-    expect(wrapLink("github.com/ana-exemplo/painel-de-vendas", 40)).toBe("github.com/ana-exemplo/painel-de-vendas");
-    expect(wrapLink("github.com/ana-exemplo/agenda-de-consultas-para-clinicas", 40)).toBe(
-      "github.com/ana-exemplo/\nagenda-de-consultas-para-clinicas",
+    expect(wrapLink("github.com/brian-exemplo/vendas", 40)).toBe("github.com/brian-exemplo/vendas");
+    expect(wrapLink("github.com/brian-exemplo/agenda-de-consultas-para-clinicas", 40)).toBe(
+      "github.com/brian-exemplo/\nagenda-de-consultas-para-clinicas",
     );
     expect(wrapLink("exemplo.com/" + "a".repeat(50), 40)).toBe("exemplo.com/\n" + "a".repeat(50));
     expect(wrapLink("a".repeat(50), 40)).toBe("a".repeat(50)); // sem / não tem onde quebrar

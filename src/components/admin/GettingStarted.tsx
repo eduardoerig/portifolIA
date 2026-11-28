@@ -10,7 +10,7 @@ export default function GettingStarted() {
   return (
     <section aria-labelledby="comece" className="card card-static flex flex-col gap-3 border-[var(--accent)]">
       <h2 id="comece" className="font-semibold">Comece por aqui</h2>
-      <p className="text-sm text-[var(--muted)]">O painel ainda está com o conteúdo de exemplo da Ana. Em três passos fica com a sua cara:</p>
+      <p className="text-sm text-[var(--muted)]">O painel ainda está com o conteúdo de exemplo do Brian. Em três passos fica com a sua cara:</p>
       <ol className="flex flex-col gap-2 text-sm">
         {steps.map(([href, title, text], i) => (
           <li key={href} className="flex gap-2">

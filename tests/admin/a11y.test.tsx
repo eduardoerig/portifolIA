@@ -50,14 +50,14 @@ describe("acessibilidade do painel", () => {
   });
 
   it("topo tem link para pular direto ao conteúdo", () => {
-    render(<AdminStatusProvider><AdminHeader name="Ana Exemplo" photoPath={null} /></AdminStatusProvider>);
+    render(<AdminStatusProvider><AdminHeader name="Brian Exemplo" photoPath={null} /></AdminStatusProvider>);
     expect(screen.getByRole("link", { name: "Pular para o conteúdo" }).getAttribute("href")).toBe("#conteudo");
   });
 
   it("gaveta: foco vai para o menu ao abrir e volta ao ☰ ao fechar", () => {
     render(
       <AdminStatusProvider>
-        <AdminHeader name="Ana Exemplo" photoPath={null} />
+        <AdminHeader name="Brian Exemplo" photoPath={null} />
         <Sidebar counts={counts} />
       </AdminStatusProvider>,
     );

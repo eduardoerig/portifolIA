@@ -10,9 +10,9 @@ describe("título e descrição da página vêm do conteúdo, não de texto fixo
     const { buildMetadata } = await import("@/app/metadata");
     const pt = await buildMetadata("pt");
     const en = await buildMetadata("en");
-    expect(pt.title).toBe("Ana Exemplo · Desenvolvedora Full Stack");
-    expect(en.title).toBe("Ana Exemplo · Full Stack Developer");
-    expect(String(pt.description)).toContain("Ana Exemplo");
-    expect(String(en.description)).toMatch(/^Portfolio of Ana Exemplo/);
+    expect(pt.title).toBe("Brian Exemplo · Desenvolvedor Full Stack");
+    expect(en.title).toBe("Brian Exemplo · Full Stack Developer");
+    expect(String(pt.description)).toContain("Brian Exemplo");
+    expect(String(en.description)).toMatch(/^Portfolio of Brian Exemplo/);
   });
 });

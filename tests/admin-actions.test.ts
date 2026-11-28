@@ -230,7 +230,7 @@ describe("cleanStorage", () => {
 });
 
 describe("updateProfile", () => {
-  const base = { name: "Ana", role: "Dev", summary: "Resumo", email: "a@b.co", githubUrl: "https://github.com/x", linkedinUrl: "https://linkedin.com/in/x" };
+  const base = { name: "Brian", role: "Dev", summary: "Resumo", email: "a@b.co", githubUrl: "https://github.com/x", linkedinUrl: "https://linkedin.com/in/x" };
 
   it("salva perfil e openToWork", async () => {
     const r = await actions.updateProfile(form({ ...base, roleEn: "Developer", openToWork: "on" }));
@@ -254,7 +254,7 @@ describe("updateProfile", () => {
 });
 
 describe("uploads nas actions (por chave)", () => {
-  const base = { name: "Ana", role: "Dev", summary: "Resumo", email: "a@b.co", githubUrl: "https://github.com/x", linkedinUrl: "https://linkedin.com/in/x" };
+  const base = { name: "Brian", role: "Dev", summary: "Resumo", email: "a@b.co", githubUrl: "https://github.com/x", linkedinUrl: "https://linkedin.com/in/x" };
   const put = (ext: string, contentType: string, size = 50) => {
     const key = `${crypto.randomUUID()}.${ext}`;
     bucket.set(key, { size, contentType });
@@ -305,12 +305,12 @@ describe("uploads nas actions (por chave)", () => {
 
   it("salva os campos do currículo; inglês vazio vira null", async () => {
     const r = await actions.updateProfile(
-      form({ ...base, fullName: "Ana Maria Exemplo Silva", location: "São Paulo, SP", phone: "+55 11 90000-0000", cvClosing: "**Aberto** a vagas", cvClosingEn: "" }),
+      form({ ...base, fullName: "Brian Lucas Exemplo Silva", location: "São Paulo, SP", phone: "+55 11 90000-0000", cvClosing: "**Aberto** a vagas", cvClosingEn: "" }),
     );
     expect(r.errors).toBeUndefined();
     const p = await db.profile.findUniqueOrThrow({ where: { id: 1 } });
     expect([p.fullName, p.location, p.phone, p.cvClosing, p.cvClosingEn, p.locationEn]).toEqual([
-      "Ana Maria Exemplo Silva", "São Paulo, SP", "+55 11 90000-0000", "**Aberto** a vagas", null, null,
+      "Brian Lucas Exemplo Silva", "São Paulo, SP", "+55 11 90000-0000", "**Aberto** a vagas", null, null,
     ]);
   });
 

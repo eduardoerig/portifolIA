@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 
 const BASE = "/portifolIA";
-const SITE = "https://ana-exemplo.github.io/portifolIA";
+const SITE = "https://brian-exemplo.github.io/portifolIA";
 const read = (p: string) => readFileSync(`out/${p}`, "utf8");
 
 beforeAll(() => {

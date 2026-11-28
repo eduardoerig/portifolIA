@@ -10,7 +10,7 @@ import { initials } from "@/cv/resume";
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
 export default function Hero({ profile, dict }: { profile: Profile; dict: Dictionary }) {
-  // "Ana Exemplo" vira duas linhas: primeiro nome e o resto.
+  // "Brian Exemplo" vira duas linhas: primeiro nome e o resto.
   const [first, ...rest] = profile.name.split(" ");
 
   return (

@@ -34,8 +34,8 @@ describe("Preview", () => {
   });
 
   it("perfil mostra nome e e-mail do rascunho", () => {
-    render(<Preview kind="profile" locale="pt" draft={{ name: "Ana Souza", email: "ana@x.dev" }} />);
-    expect(screen.getAllByText(/Ana/).length).toBeGreaterThan(0);
+    render(<Preview kind="profile" locale="pt" draft={{ name: "Brian Souza", email: "ana@x.dev" }} />);
+    expect(screen.getAllByText(/Brian/).length).toBeGreaterThan(0);
     expect(screen.getByText("ana@x.dev")).toBeTruthy();
     expect(screen.getByText("PT")).toBeTruthy();
   });

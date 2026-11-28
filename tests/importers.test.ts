@@ -78,6 +78,10 @@ describe("CSV", () => {
     ]);
   });
 
+  it("quebras de linha do Windows (CRLF), inclusive dentro de campo entre aspas", () => {
+    expect(parseCsv('A,B\r\n"linha 1\r\nlinha 2",x\r\n')).toEqual([{ A: "linha 1\nlinha 2", B: "x" }]);
+  });
+
   it("pula as notas que o LinkedIn põe antes do cabeçalho em alguns arquivos", () => {
     expect(parseCsv("Notes:\n\"Texto qualquer\"\n\nName,Proficiency\nInglês,Elementary proficiency\n", ["Name"])).toEqual([
       { Name: "Inglês", Proficiency: "Elementary proficiency" },
@@ -103,7 +107,7 @@ describe("avisos antes de importar (regras dos formulários)", () => {
     ]);
   });
 
-  it("o exemplo da Ana no formato do LinkedIn não gera aviso", () => {
+  it("o exemplo da Brian no formato do LinkedIn não gera aviso", () => {
     expect(importWarnings(fromLinkedIn(readZip(linkedinZip())))).toEqual([]);
   });
 });
@@ -113,20 +117,20 @@ describe("exportação do LinkedIn", () => {
 
   it("perfil: nome, cargo, resumo, cidade, e-mail principal e GitHub dos sites", () => {
     expect(r.profile).toEqual({
-      name: "Ana Exemplo",
-      fullName: "Ana Exemplo",
-      role: "Desenvolvedora Full Stack",
+      name: "Brian Exemplo",
+      fullName: "Brian Exemplo",
+      role: "Desenvolvedor Full Stack",
       summary: "Desenvolvo aplicações web de ponta a ponta.\nGosto de transformar processos manuais em sistemas.",
       location: "São Paulo, Brasil",
-      email: "ana@exemplo.com",
-      githubUrl: "https://github.com/ana-exemplo",
+      email: "brian@exemplo.com",
+      githubUrl: "https://github.com/brian-exemplo",
     });
   });
 
   it("cargos: período em português, atual quando não terminou, tópicos da descrição", () => {
     expect(r.experiences).toEqual([
       {
-        role: "Desenvolvedora Full Stack",
+        role: "Desenvolvedor Full Stack",
         company: "Empresa Exemplo",
         location: "São Paulo, Brasil",
         period: "mar 2023 – atual",
@@ -134,7 +138,7 @@ describe("exportação do LinkedIn", () => {
         bullets: ["Criei o portal do cliente, usado por 3 mil empresas.", "Reduzi o tempo de carregamento em 40%."],
       },
       {
-        role: "Estagiária de Desenvolvimento",
+        role: "Estagiário de Desenvolvimento",
         company: "Agência Modelo",
         location: "Campinas, Brasil",
         period: "fev 2022 – fev 2023",
@@ -161,7 +165,7 @@ describe("exportação do LinkedIn", () => {
       { name: "Espanhol", level: "Básico", proficiency: 1 },
     ]);
     expect(r.projects).toEqual([
-      { title: "Agenda de consultas", description: "Agendamento online para uma clínica.", stack: [], url: "https://github.com/ana-exemplo/agenda", metric: null },
+      { title: "Agenda de consultas", description: "Agendamento online para uma clínica.", stack: [], url: "https://github.com/brian-exemplo/agenda", metric: null },
     ]);
   });
 
@@ -196,14 +200,14 @@ describe("exportação do LinkedIn", () => {
 
 const SAMPLE = {
   basics: {
-    name: "Ana Exemplo",
-    label: "Desenvolvedora Full Stack",
-    email: "ana@exemplo.com",
+    name: "Brian Exemplo",
+    label: "Desenvolvedor Full Stack",
+    email: "brian@exemplo.com",
     summary: "Resumo.",
     location: { city: "São Paulo", region: "SP" },
     profiles: [
-      { network: "GitHub", url: "https://github.com/ana-exemplo" },
-      { network: "LinkedIn", url: "https://www.linkedin.com/in/ana-exemplo" },
+      { network: "GitHub", url: "https://github.com/brian-exemplo" },
+      { network: "LinkedIn", url: "https://www.linkedin.com/in/brian-exemplo" },
     ],
   },
   work: [{ name: "Empresa Exemplo", position: "Dev", location: "São Paulo", startDate: "2023-03-01", summary: "Portal.", highlights: ["A", "B"] }],
@@ -217,11 +221,11 @@ describe("JSON Resume", () => {
   it("lê o formato oficial", () => {
     const r = fromJsonResume(SAMPLE);
     expect(r.profile).toMatchObject({
-      name: "Ana Exemplo",
-      role: "Desenvolvedora Full Stack",
+      name: "Brian Exemplo",
+      role: "Desenvolvedor Full Stack",
       location: "São Paulo, SP",
-      githubUrl: "https://github.com/ana-exemplo",
-      linkedinUrl: "https://www.linkedin.com/in/ana-exemplo",
+      githubUrl: "https://github.com/brian-exemplo",
+      linkedinUrl: "https://www.linkedin.com/in/brian-exemplo",
     });
     expect(r.experiences).toEqual([
       { role: "Dev", company: "Empresa Exemplo", location: "São Paulo", period: "mar 2023 – atual", current: true, bullets: ["A", "B"] },
@@ -244,7 +248,7 @@ describe("JSON Resume", () => {
   it("exporta o conteúdo do painel e volta igual", () => {
     const content = JSON.parse(readFileSync("conteudo/conteudo.json", "utf8"));
     const out = toJsonResume(content, "pt");
-    expect(out.basics.name).toBe("Ana Exemplo");
+    expect(out.basics.name).toBe("Brian Exemplo");
     expect(out.work).toHaveLength(content.experiences.length);
     expect(out.$schema).toMatch(/jsonresume/);
     const back = fromJsonResume(out);

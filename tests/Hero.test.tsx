@@ -10,7 +10,7 @@ const profile = fixturePortfolio.profile;
 describe("Hero", () => {
   it("sem foto cai nas iniciais do nome do perfil", () => {
     render(<Hero profile={{ ...profile, photoPath: null }} dict={dict} />);
-    expect(screen.getByText("AE")).toBeTruthy();
+    expect(screen.getByText("BE")).toBeTruthy();
     cleanup();
     render(<Hero profile={{ ...profile, name: "Bruno Costa Lima", photoPath: null }} dict={dict} />);
     expect(screen.getByText("BL")).toBeTruthy();

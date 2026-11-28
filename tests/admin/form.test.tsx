@@ -89,7 +89,7 @@ describe("formulário a partir do modelo", () => {
   });
 
   it("perfil: seções do modelo, com o currículo e os links dos PDFs", () => {
-    wrap(<ProfileEditor row={{ id: 1, name: "Ana", role: "Dev", roleEn: "Dev", summary: "S", summaryEn: "S", email: "a@x.dev", githubUrl: "https://g.co", linkedinUrl: "https://l.co", openToWork: true, photoPath: null, fullName: null, location: null, locationEn: null, phone: null, cvClosing: null, cvClosingEn: null }} />);
+    wrap(<ProfileEditor row={{ id: 1, name: "Brian", role: "Dev", roleEn: "Dev", summary: "S", summaryEn: "S", email: "a@x.dev", githubUrl: "https://g.co", linkedinUrl: "https://l.co", openToWork: true, photoPath: null, fullName: null, location: null, locationEn: null, phone: null, cvClosing: null, cvClosingEn: null }} />);
     for (const t of ["Identidade", "Contato", "Foto", "Currículo"]) expect(screen.getByRole("heading", { name: t })).toBeTruthy();
     expect(screen.getByRole("switch", { name: "Aberto a oportunidades" }).getAttribute("aria-checked")).toBe("true");
     expect(screen.getAllByRole("link", { name: /^Currículo/ }).length).toBe(4);

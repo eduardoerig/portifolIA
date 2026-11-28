@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 const profileRow = {
-  id: 1, name: "Ana", role: "Desenvolvedora", roleEn: "Developer", summary: "Resumo", summaryEn: "",
+  id: 1, name: "Brian", role: "Desenvolvedor", roleEn: "Developer", summary: "Resumo", summaryEn: "",
   email: "a@x.dev", githubUrl: "https://g", linkedinUrl: "https://l", openToWork: false, photoPath: null, cvPath: null,
   fullName: null, location: null, locationEn: null, phone: null, cvClosing: null, cvClosingEn: null,
 };
@@ -125,7 +125,7 @@ describe("ProfileEditor", () => {
     wrap(<ProfileEditor row={profileRow} />);
     const role = screen.getByLabelText("Cargo em inglês") as HTMLInputElement;
     expect(role.value).toBe("Developer");
-    expect(role.placeholder).toBe("Desenvolvedora");
+    expect(role.placeholder).toBe("Desenvolvedor");
   });
 
   it("escolher a foto envia e grava na hora só com a chave", async () => {

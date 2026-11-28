@@ -35,8 +35,8 @@ describe("painel: estrutura", () => {
   });
 
   it("AdminHeader mostra iniciais sem foto e não tem login nem Sair", () => {
-    const { container } = render(<AdminStatusProvider><AdminHeader name="Ana Exemplo" photoPath={null} /></AdminStatusProvider>);
-    expect(container.querySelector("header span[aria-hidden]")?.textContent).toBe("AE");
+    const { container } = render(<AdminStatusProvider><AdminHeader name="Brian Exemplo" photoPath={null} /></AdminStatusProvider>);
+    expect(container.querySelector("header span[aria-hidden]")?.textContent).toBe("BE");
     expect(screen.queryByRole("button", { name: "Sair" })).toBeNull();
     expect(screen.getByText(/● salvo/)).toBeTruthy();
   });
@@ -58,7 +58,7 @@ describe("painel: estrutura", () => {
     render(
       <AdminStatusProvider>
         <Setter onCtx={(c) => (ctx = c)} />
-        <AdminHeader name="Ana Exemplo" photoPath={null} />
+        <AdminHeader name="Brian Exemplo" photoPath={null} />
       </AdminStatusProvider>,
     );
     act(() => ctx.setDirty(true));
@@ -138,7 +138,7 @@ describe("painel: estrutura", () => {
   it("☰ fica no topo e Esc fecha a gaveta", () => {
     render(
       <AdminStatusProvider>
-        <AdminHeader name="Ana Exemplo" photoPath={null} />
+        <AdminHeader name="Brian Exemplo" photoPath={null} />
         <Sidebar counts={counts} />
       </AdminStatusProvider>,
     );
@@ -159,7 +159,7 @@ describe("painel: estrutura", () => {
   it("clicar num link da lateral fecha a gaveta", () => {
     render(
       <AdminStatusProvider>
-        <AdminHeader name="Ana Exemplo" photoPath={null} />
+        <AdminHeader name="Brian Exemplo" photoPath={null} />
         <Sidebar counts={counts} />
       </AdminStatusProvider>,
     );

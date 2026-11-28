@@ -35,13 +35,13 @@ describe("resumeResponse", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("application/pdf");
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(res.headers.get("content-disposition")).toContain('filename="CV_Ana_Silva_PT.pdf"');
+    expect(res.headers.get("content-disposition")).toContain('filename="CV_Brian_Silva_PT.pdf"');
     expect(new TextDecoder().decode(bytes.slice(0, 4))).toBe("%PDF");
   }, 30_000);
 
   it("o modelo simples muda o nome do arquivo", async () => {
     const { res } = await get("en", true);
-    expect(res.headers.get("content-disposition")).toContain('filename="CV_Ana_Silva_EN_simples.pdf"');
+    expect(res.headers.get("content-disposition")).toContain('filename="CV_Brian_Silva_EN_simples.pdf"');
   }, 30_000);
 
   for (const locale of ["pt", "en"] as const) {

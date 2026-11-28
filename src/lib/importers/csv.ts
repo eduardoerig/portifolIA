@@ -4,7 +4,8 @@ function rows(text: string): string[][] {
   let row: string[] = [];
   let field = "";
   let quoted = false;
-  const s = text.replace(/^﻿/, "");
+  // BOM fora e quebras de linha do Windows (CRLF) iguais às outras, inclusive dentro de campos entre aspas.
+  const s = text.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (quoted) {

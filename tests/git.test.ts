@@ -122,8 +122,8 @@ describe("endereço do site", () => {
       siteUrl: "https://ana.github.io/",
       actionsUrl: "https://github.com/ana/ana.github.io/actions",
     });
-    git(work, "remote", "set-url", "origin", "git@github.com:Ana/Portfolio.git");
-    expect((await siteInfo(work)).siteUrl).toBe("https://ana.github.io/Portfolio/");
+    git(work, "remote", "set-url", "origin", "git@github.com:Brian/Portfolio.git");
+    expect((await siteInfo(work)).siteUrl).toBe("https://brian.github.io/Portfolio/");
     git(work, "remote", "set-url", "origin", "https://exemplo.com/x.git");
     expect(await siteInfo(work)).toEqual({ repo: null, siteUrl: null, actionsUrl: null });
   });
