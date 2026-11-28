@@ -56,7 +56,11 @@ export function fromLinkedIn(files: Map<string, Uint8Array>): ImportResult {
       bullets: lines(r.Description),
     })),
     education: (educationRows ?? []).map((r) => ({
-      course: r["Degree Name"] || r["School Name"],
+      // "Bacharelado" + "Ciência da Computação" (coluna Field Of Study) -> "Bacharelado em Ciência da Computação".
+      course:
+        r["Degree Name"] && r["Field Of Study"]
+          ? `${r["Degree Name"]} em ${r["Field Of Study"]}`
+          : r["Degree Name"] || r["Field Of Study"] || r["School Name"],
       school: r["School Name"],
       period: period(r["Start Date"], r["End Date"]),
       note: r.Notes || null,

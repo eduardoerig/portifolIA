@@ -253,3 +253,24 @@ describe("JSON Resume", () => {
     expect(back.projects.map((p) => p.title)).toEqual(content.projects.map((p: { title: string }) => p.title));
   });
 });
+
+describe("variações vistas em exportações reais do LinkedIn (testes de projetos abertos)", () => {
+  const enc = new TextEncoder();
+  it("data com dia ('13 Dec 2025') e mês por extenso ('January 2020')", async () => {
+    const { monthYear } = await import("@/lib/importers/types");
+    expect(monthYear("13 Dec 2025")).toBe("dez 2025");
+    expect(monthYear("January 2020")).toBe("jan 2020");
+  });
+
+  it("formação junta o grau com a área de estudo (coluna Field Of Study)", () => {
+    const r = fromLinkedIn(new Map([
+      ["Education.csv", enc.encode("School Name,Start Date,End Date,Notes,Degree Name,Field Of Study\nUniversidade X,2016,2020,,Bacharelado,Ciência da Computação\nEscola Y,2014,2015,,,Programação\n")],
+    ]));
+    expect(r.education.map((e) => e.course)).toEqual(["Bacharelado em Ciência da Computação", "Programação"]);
+  });
+
+  it("planilha de cargos só com algumas colunas", () => {
+    const r = fromLinkedIn(new Map([["Positions.csv", enc.encode("Company Name,Title,Started On,Finished On\nAcme,Engineer,Jan 2020,\n")]]));
+    expect(r.experiences[0]).toMatchObject({ company: "Acme", role: "Engineer", location: "", period: "jan 2020 – atual", current: true, bullets: [] });
+  });
+});

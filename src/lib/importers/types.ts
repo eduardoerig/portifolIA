@@ -34,7 +34,8 @@ export function monthYear(raw: string | undefined | null): string {
   const iso = s.match(/^(\d{4})(?:-(\d{2}))?/);
   if (iso) return iso[2] ? `${PT_MONTHS[Number(iso[2]) - 1] ?? ""} ${iso[1]}`.trim() : iso[1];
   // "Mar 2023", "Sep 2021", "mar. de 2023", "Março 2023", "set 2021" (exportações em inglês ou português).
-  const named = s.match(/^([A-Za-zÀ-ú]{3})[A-Za-zÀ-ú]*\.?\s+(?:de\s+)?(\d{4})$/);
+  // Também com o dia na frente ("13 Dec 2025", "13 de mar. de 2023"): o dia é descartado.
+  const named = s.match(/^(?:\d{1,2}\s+(?:de\s+)?)?([A-Za-zÀ-ú]{3})[A-Za-zÀ-ú]*\.?\s+(?:de\s+)?(\d{4})$/);
   if (named) {
     const m = named[1].toLowerCase();
     return `${MONTHS[m] ?? (PT_MONTHS.includes(m) ? m : m)} ${named[2]}`;
