@@ -174,6 +174,16 @@ describe("exportação do LinkedIn", () => {
     expect(onlySkills.profile).toEqual({});
   });
 
+  it("exportação nova: resumo em 'Profile Summary.csv' e e-mail sem coluna Primary", () => {
+    const enc = new TextEncoder();
+    const r = fromLinkedIn(new Map([
+      ["Profile.csv", enc.encode("First Name,Last Name,Headline\nBia,Teste,Analista\n")],
+      ["Profile Summary.csv", enc.encode("Profile Summary\nResumo da Bia.\n")],
+      ["Email Addresses.csv", enc.encode("Email Address\nbia@exemplo.com\n")],
+    ]));
+    expect(r.profile).toMatchObject({ name: "Bia Teste", summary: "Resumo da Bia.", email: "bia@exemplo.com" });
+  });
+
   it("ZIP sem nada do LinkedIn dá erro claro", () => {
     expect(() => fromLinkedIn(new Map([["foto.jpg", new Uint8Array(1)]]))).toThrow(/não parece uma exportação do LinkedIn/);
   });

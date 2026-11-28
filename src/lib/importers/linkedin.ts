@@ -25,6 +25,8 @@ export function fromLinkedIn(files: Map<string, Uint8Array>): ImportResult {
   const languageRows = sheet("Languages.csv", ["Name"]);
   const projectRows = sheet("Projects.csv", ["Title"]);
   const emails = sheet("Email Addresses.csv", ["Email Address"]);
+  // Exportações mais novas trazem o resumo numa planilha separada.
+  const summaryRows = sheet("Profile Summary.csv", ["Profile Summary"]);
   if (![profileRows, positions, educationRows, skillRows, languageRows, projectRows].some(Boolean)) {
     throw new Error("Este .zip não parece uma exportação do LinkedIn: não achei Profile.csv, Positions.csv nem as outras planilhas.");
   }
@@ -39,7 +41,7 @@ export function fromLinkedIn(files: Map<string, Uint8Array>): ImportResult {
       name,
       fullName: name,
       role: p?.Headline,
-      summary: p?.Summary,
+      summary: p?.Summary || summaryRows?.[0]?.["Profile Summary"],
       location: p?.["Geo Location"],
       email,
       githubUrl: sites.find((s) => /github\.com/i.test(s)),
