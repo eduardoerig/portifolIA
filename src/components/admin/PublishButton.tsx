@@ -73,7 +73,10 @@ export default function PublishButton({
     if (!dirty) refresh();
   }, [dirty, refresh]);
   useEffect(() => {
-    const id = setInterval(refresh, REFRESH_MS);
+    // Aba em segundo plano não precisa consultar o git: ao voltar, o evento de foco atualiza.
+    const id = setInterval(() => {
+      if (!document.hidden) refresh();
+    }, REFRESH_MS);
     window.addEventListener("focus", refresh);
     window.addEventListener(CONTENT_CHANGED, refresh);
     return () => {

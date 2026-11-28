@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useRef, type RefObject } from "react";
 import type { EditorKind } from "@/lib/adminDraft";
 import { FORMS, type FieldDef } from "@/lib/formModel";
 import { Select } from "../controls";
@@ -12,9 +13,13 @@ import I18nField from "./I18nField";
 // `header`: só os campos do cabeçalho (ex.: "Visível no site"); sem ele, as seções.
 export default function FormFields({ kind, editor, header = false }: { kind: EditorKind; editor: Editor; header?: boolean }) {
   const sections = FORMS[kind];
+  // Os campos só desenham de novo quando o valor ou o erro deles muda; as funções (set, validar...) são sempre
+  // chamadas pela versão mais recente do editor, por este ref.
+  const live = useRef(editor);
+  live.current = editor;
   if (header) {
     const fields = sections.flatMap((s) => s.fields).filter((f) => f.header);
-    return <>{fields.map((f) => <Field key={f.name} def={f} editor={editor} />)}</>;
+    return <>{fields.map((f) => <Field key={f.name} def={f} editor={editor} live={live} />)}</>;
   }
   return (
     <>
@@ -24,15 +29,30 @@ export default function FormFields({ kind, editor, header = false }: { kind: Edi
             <h3 className="font-semibold">{s.title}</h3>
             {s.description && <p className="text-xs text-[var(--muted)]">{s.description}</p>}
           </div>
-          {s.fields.filter((f) => !f.header).map((f) => <Field key={f.name} def={f} editor={editor} />)}
+          {s.fields.filter((f) => !f.header).map((f) => <Field key={f.name} def={f} editor={editor} live={live} />)}
         </section>
       ))}
     </>
   );
 }
 
-function Field({ def, editor }: { def: FieldDef; editor: Editor }) {
-  const { draft, set, errors, validateField, setLocale } = editor;
+// Tudo o que o desenho de um campo lê do editor. Igual antes e depois de uma tecla em outro campo = não redesenha.
+function snapshot(def: FieldDef, e: Editor) {
+  const image = def.type === "image";
+  return [
+    e.draft[def.name], e.draft[`${def.name}En`], e.errors[def.name], e.errors[`${def.name}En`],
+    image ? e.imageUrl(def.name) : null, image ? e.uploading || e.status === "saving" : null,
+  ];
+}
+const Field = memo(FieldView, (a, b) => {
+  const next = snapshot(b.def, b.editor);
+  return a.def === b.def && snapshot(a.def, a.editor).every((v, i) => Object.is(v, next[i]));
+});
+
+function FieldView({ def, editor, live }: { def: FieldDef; editor: Editor; live: RefObject<Editor> }) {
+  const { draft, errors, setLocale } = editor;
+  const set: Editor["set"] = (n, v) => live.current.set(n, v);
+  const validateField = (n: string) => live.current.validateField(n);
   const str = (k: string) => String(draft[k] ?? "");
   const en = `${def.name}En`;
 
@@ -58,8 +78,8 @@ function Field({ def, editor }: { def: FieldDef; editor: Editor }) {
           hint={def.hint}
           url={editor.imageUrl(def.name)}
           busy={editor.uploading || editor.status === "saving"}
-          onPick={(f) => editor.pickImage(def.name, f)}
-          onRemove={() => editor.removeImage(def.name)}
+          onPick={(f) => live.current.pickImage(def.name, f)}
+          onRemove={() => live.current.removeImage(def.name)}
           error={errors[def.name]}
         />
       );
@@ -77,7 +97,7 @@ function Field({ def, editor }: { def: FieldDef; editor: Editor }) {
         onChange={(locale, v) => set(locale === "en" ? en : def.name, v)}
         onFocus={setLocale} // a prévia acompanha o idioma do campo em foco
         onBlur={(locale) => validateField(locale === "en" ? en : def.name)}
-        onPending={editor.touch}
+        onPending={() => live.current.touch()}
       />
     );
   }

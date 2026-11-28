@@ -5,7 +5,7 @@ import Education from "@/components/sections/Education";
 import Experience from "@/components/sections/Experience";
 import Hero from "@/components/sections/Hero";
 import Skills from "@/components/sections/Skills";
-import { useEffect, useState } from "react";
+import { memo, useDeferredValue, useEffect, useState } from "react";
 import { skillIcon } from "@/app/(admin)/admin/actions";
 import type { SkillIconData } from "@/lib/skillIconData";
 import { getDictionary } from "@/i18n/dictionary";
@@ -40,7 +40,14 @@ function useSkillIcon(name: string, enabled: boolean): SkillIconData | undefined
   return found?.name === name ? found.icon : undefined;
 }
 
-export default function Preview({ kind, draft, locale, onLocale, fileUrl, siblings = [] }: Props) {
+// A prévia acompanha a digitação em segundo plano: o campo onde a pessoa escreve nunca espera o site ser
+// desenhado de novo (no modo de desenvolvimento, em máquina fraca, isso travava a digitação).
+export default function Preview(props: Props) {
+  const draft = useDeferredValue(props.draft);
+  return <PreviewView {...props} draft={draft} />;
+}
+
+const PreviewView = memo(function PreviewView({ kind, draft, locale, onLocale, fileUrl, siblings = [] }: Props) {
   const dict = getDictionary(locale);
   const editingSkill = kind === "skill" ? itemPreview("skill", draft, locale) : null;
   const liveIcon = useSkillIcon(editingSkill?.name ?? "", kind === "skill");
@@ -107,4 +114,4 @@ export default function Preview({ kind, draft, locale, onLocale, fileUrl, siblin
       {body()}
     </aside>
   );
-}
+});
