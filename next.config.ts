@@ -16,6 +16,15 @@ export function nextConfigFor(env: Record<string, string | undefined>): NextConf
     ...(painel ? { devIndicators: false as const } : {}),
     ...(painel ? { experimental: { serverActions: { bodySizeLimit: "20mb", ...(forwarded ? { allowedOrigins: forwarded } : {}) } } } : {}),
     ...(painel ? {} : { output: "export" as const }),
+    // Painel: quem chega de fora (a aba que o Codespaces abre, o endereço digitado) vai direto ao painel, sem
+    // passar pelo site de exemplo. Navegação de dentro (Prévia do site, links do site) é same-origin e fica no site.
+    ...(painel
+      ? {
+          redirects: async () => [
+            { source: "/", destination: "/admin", permanent: false, missing: [{ type: "header" as const, key: "sec-fetch-site", value: "same-origin" }] },
+          ],
+        }
+      : {}),
     pageExtensions: painel ? ["painel.tsx", "painel.ts", "tsx", "ts"] : ["tsx", "ts"],
     // Subcaminho do site (ex.: /portifolIA), definido pelo workflow de publicação.
     basePath: env.NEXT_PUBLIC_BASE_PATH || undefined,

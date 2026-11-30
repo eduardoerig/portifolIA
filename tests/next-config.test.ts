@@ -27,4 +27,17 @@ describe("dois modos do Next", () => {
     const c = nextConfigFor({ PAINEL: "1", CODESPACE_NAME: "ana-abc", GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: "app.github.dev" });
     expect(c.experimental?.serverActions?.allowedOrigins).toEqual(["ana-abc-3000.app.github.dev", "localhost:3000"]);
   });
+
+  it("painel: abrir o endereço de fora (aba nova do Codespaces, digitado) leva direto ao painel; a prévia do site continua", async () => {
+    const rules = await nextConfigFor({ PAINEL: "1" }).redirects!();
+    expect(rules).toEqual([
+      {
+        source: "/",
+        destination: "/admin",
+        permanent: false,
+        missing: [{ type: "header", key: "sec-fetch-site", value: "same-origin" }],
+      },
+    ]);
+    expect(nextConfigFor({}).redirects).toBeUndefined(); // o site publicado não muda
+  });
 });

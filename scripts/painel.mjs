@@ -28,6 +28,27 @@ async function warm() {
       await new Promise((r) => setTimeout(r, 500));
     }
   }
-  for (const route of ROUTES.slice(1)) await fetch(`http://127.0.0.1:${port}${route}`).catch(() => undefined);
+  // same-origin: sem isso o "/" redireciona para o painel (next.config.ts) e o site nunca seria aquecido.
+  const headers = { "sec-fetch-site": "same-origin" };
+  await fetch(`http://127.0.0.1:${port}/`, { headers }).catch(() => undefined);
+  for (const route of ROUTES.slice(1)) await fetch(`http://127.0.0.1:${port}${route}`, { headers }).catch(() => undefined);
 }
-void warm();
+
+// Aviso bem visível no terminal: onde abrir o painel e que esta janela precisa ficar aberta.
+function readyBox(env = process.env, p = port) {
+  const cs = env.CODESPACE_NAME && env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN;
+  const url = cs ? `https://${env.CODESPACE_NAME}-${p}.${env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}/admin` : `http://localhost:${p}/admin`;
+  const lines = [
+    "✔ Painel pronto. Abra:",
+    url,
+    cs ? "(se a aba não abriu: aba PORTAS, aqui embaixo → endereço da porta " + p + ")" : "",
+    "Deixe este terminal aberto: é ele que mantém o painel ligado.",
+    "Se fechar, abra um terminal e digite: npm run painel",
+  ].filter(Boolean);
+  const w = Math.max(...lines.map((l) => l.length));
+  const bar = "─".repeat(w + 2);
+  return ["", `┌${bar}┐`, ...lines.map((l) => `│ ${l.padEnd(w)} │`), `└${bar}┘`, ""].join("
+");
+}
+
+void warm().then(() => console.log(readyBox()));
