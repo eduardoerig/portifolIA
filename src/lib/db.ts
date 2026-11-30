@@ -65,7 +65,7 @@ const schema = z.object({
   })),
 });
 
-type Content = z.output<typeof schema>;
+export type Content = z.output<typeof schema>;
 
 // No arquivo, listas são arrays (fácil de ler e editar à mão). Para o resto do código continuam texto JSON,
 // como eram no banco: a conversão fica só aqui.
