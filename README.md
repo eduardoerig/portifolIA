@@ -40,24 +40,15 @@ LinkedIn) e clica em **Publicar**. O GitHub coloca o site no ar, de graça, com 
 
 <img alt="1. Copie o modelo, 2. Abra o painel, 3. Publique" src="docs/readme/passos.png">
 
-Você só precisa de uma [conta gratuita no GitHub](https://github.com/signup).
+Você só precisa de uma [conta gratuita no GitHub](https://github.com/signup). Leva uns 15 minutos, no navegador.
 
-1. **Copie o modelo.**
-   - Clique em [**Use this template → Create a new repository**](https://github.com/eduardoerig/portifolIA/generate),
-     dê o nome `seu-usuario.github.io` e deixe **Public** (o GitHub Pages grátis exige repositório público).
-     Com esse nome, o site fica em `https://seu-usuario.github.io`; com outro, em `https://seu-usuario.github.io/nome-do-repositorio`.
-   - No repositório novo, vá em **Settings → Pages** e, em *Source*, escolha **GitHub Actions** (salva sozinho).
-     No celular, *Settings* fica no menu **···** do repositório.
-2. **Abra o painel e preencha.**
-   - Clique em **Code → Codespaces → Create codespace on main**. Na primeira vez leva um ou dois minutos; é grátis
-     dentro da cota mensal do GitHub e você não instala nada.
-   - Se o VS Code perguntar se você confia nos autores dos arquivos, clique em **Confiar**: são os arquivos do seu repositório.
-   - Abre uma aba com o site de exemplo. Clique em **✎ Editar no painel**. (Se a aba não abrir, vá na aba **Portas**
-     do VS Code e clique no endereço da porta 3000.)
-   - O painel mostra o caminho em **Comece por aqui**: importar o currículo, revisar o perfil e escolher a aparência. Tudo salva sozinho.
-   - Deixe o terminal do VS Code aberto: é ele que mantém o painel ligado. Se fechar, abra um terminal e digite `npm run painel`.
-3. **Clique em Publicar.** Em um ou dois minutos o site está no ar, com o currículo em PDF. O aviso traz o botão
-   **Abrir meu site**.
+1. **Copie o modelo** com [**Use this template → Create a new repository**](https://github.com/eduardoerig/portifolIA/generate),
+   com o nome `seu-usuario.github.io` e **Public**. Depois, em **Settings → Pages → Source**, escolha **GitHub Actions**.
+2. **Abra o painel:** **Code → Codespaces → Create codespace on main**. Quando o terminal mostrar **✔ Painel pronto**,
+   o painel abre sozinho. A lista **Seu progresso**, no topo, mostra o próximo passo e leva você até ele.
+3. **Clique em Publicar.** O painel acompanha o GitHub e avisa quando o site está no ar, ou o que corrigir se algo faltar.
+
+**[📖 Guia passo a passo](docs/GUIA.md)**: o que clicar em cada tela, como saber que deu certo e o que fazer se aparecer outra coisa.
 
 Quer só experimentar antes? [Abra o painel de exemplo no Codespaces](https://codespaces.new/eduardoerig/portifolIA?quickstart=1).
 Ali dá para mexer à vontade, mas só a sua cópia publica.
@@ -77,11 +68,11 @@ de fontes (moderna, clássica ou técnica). Todas as combinações têm contrast
 
 <table>
   <tr>
-    <td width="50%"><img alt="Primeiros passos no painel" src="docs/readme/painel-inicio.png"></td>
+    <td width="50%"><img alt="Lista Seu progresso no topo do painel" src="docs/readme/guia-progresso.png"></td>
     <td width="50%"><img alt="Tela para importar do LinkedIn ou de um JSON Resume" src="docs/readme/painel-importar.png"></td>
   </tr>
   <tr>
-    <td><b>Comece por aqui:</b> enquanto o conteúdo é o de exemplo, o painel mostra os próximos passos.</td>
+    <td><b>Seu progresso:</b> do modelo copiado ao site no ar, sempre com o próximo passo em destaque.</td>
     <td><b>Importar:</b> o .zip do LinkedIn ou um JSON Resume, com prévia por seção e Desfazer.</td>
   </tr>
 </table>

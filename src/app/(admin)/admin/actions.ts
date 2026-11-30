@@ -11,9 +11,10 @@ import { fromLinkedIn } from "@/lib/importers/linkedin";
 import type { ImportResult } from "@/lib/importers/types";
 import { readZip } from "@/lib/importers/zip";
 import { importWarnings } from "@/lib/importers/warnings";
-import { deployStatus, type DeployStatus } from "@/lib/deploy";
-import { headSha, pendingChanges, publish, saveDraftBranch, serialGit, siteInfo, unpushedCommits, type PublishResult } from "@/lib/git";
-import { exampleLeft, progress, type Step } from "@/lib/progress";
+import type { DeployStatus } from "@/lib/deploy";
+import { publish, saveDraftBranch, serialGit, siteInfo, type PublishResult } from "@/lib/git";
+import { exampleLeft, type Step } from "@/lib/progress";
+import { countPending, currentDeploy, currentProgress } from "@/lib/progressState";
 import { parseForm, schemaFor } from "@/lib/formSchema";
 import { requirePainel } from "@/lib/painel";
 import { TITLE_KEY } from "@/lib/itemTitle";
@@ -289,11 +290,6 @@ const publishInfo = async (): Promise<PublishInfo> => {
   return { siteUrl, actionsUrl, codespace: process.env.CODESPACES === "true" };
 };
 
-const countPending = async () => {
-  const [files, ahead] = await Promise.all([pendingChanges().then((f) => f.length, () => 0), unpushedCommits().catch(() => 0)]);
-  return { pending: files + ahead, ahead };
-};
-
 // Quantas mudanças de conteúdo e imagens ainda não foram para o site, e o que ainda é do exemplo (o Publicar avisa).
 export async function publishState(): Promise<{ pending: number; example: string[] } & PublishInfo> {
   await requirePainel();
@@ -301,30 +297,16 @@ export async function publishState(): Promise<{ pending: number; example: string
   return { pending, example: exampleLeft(content), ...info };
 }
 
-// Andamento da última publicação no GitHub Actions. Só compara com o commit daqui quando ele já foi enviado.
+// Andamento da última publicação no GitHub Actions.
 export async function deployState(): Promise<DeployStatus> {
   await requirePainel();
-  const [{ repo }, { ahead }, sha] = await Promise.all([siteInfo(), countPending(), headSha()]);
-  if (!repo) return { state: null, stage: null, reason: null, url: null };
-  // A lista de progresso consulta a cada foco na aba: guarda a resposta por 15 s (sem login o GitHub aceita 60 por hora).
-  const key = `${repo}@${ahead ? "" : sha}`;
-  if (deployCache?.key === key && Date.now() - deployCache.at < 15_000) return deployCache.value;
-  const value = await deployStatus(repo, { sha: ahead ? undefined : (sha ?? undefined), token: process.env.GITHUB_TOKEN });
-  deployCache = { key, at: Date.now(), value };
-  return value;
+  return currentDeploy();
 }
-let deployCache: { key: string; at: number; value: DeployStatus } | null = null;
 
-// A lista "Seu progresso": conteúdo, git e, se pedido, a última publicação (consulta ao GitHub).
-export async function progressSteps(withDeploy = true): Promise<Step[]> {
+// A lista "Seu progresso", com a última publicação (consulta ao GitHub).
+export async function progressSteps(): Promise<Step[]> {
   await requirePainel();
-  const [content, { repo }, { pending }, deploy] = await Promise.all([
-    readContent(),
-    siteInfo(),
-    countPending(),
-    withDeploy ? deployState() : null,
-  ]);
-  return progress(content, { repo, pending, deploy: deploy?.state ?? null });
+  return currentProgress(true);
 }
 
 // Um commit com o conteúdo e as imagens, enviado ao GitHub; o workflow publica o site.
