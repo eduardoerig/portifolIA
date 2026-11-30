@@ -1,13 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { backupDraft, publishNow, publishState } from "@/app/(admin)/admin/actions";
+import { backupDraft, deployState, publishNow, publishState } from "@/app/(admin)/admin/actions";
+import type { DeployStatus } from "@/lib/deploy";
 import { useAdminStatus } from "./AdminStatus";
 
 type Info = { siteUrl: string | null; actionsUrl: string | null; codespace: boolean };
 type Failure = "nothing" | "notmain" | "merging" | "auth" | "forbidden" | "behind" | "noremote" | "error";
 type Result = ({ ok: true; files: number } | { ok: false; reason: Failure; detail?: string }) & Info;
 const BACKUP_ALERT_AFTER = 3;
+// Acompanhamento da publicação no GitHub: consulta a cada 5 s; desiste depois de 10 min ou de 3 respostas vazias.
+const POLL_MS = 5_000;
+const POLL_LIMIT_MS = 10 * 60_000;
+const UNKNOWN_LIMIT = 3;
+type Tracking = DeployStatus | "slow";
 
 const REFRESH_MS = 30_000;
 // Outras telas (ex.: Importar) avisam que mudaram o conteúdo, para o contador atualizar na hora.
@@ -50,23 +56,49 @@ export default function PublishButton({
   getState = publishState,
   doPublish = publishNow as () => Promise<Result>,
   backup = backupDraft,
+  getDeploy = deployState,
+  pollMs = POLL_MS,
 }: {
-  getState?: () => Promise<{ pending: number } & Info>;
+  getState?: () => Promise<{ pending: number; example?: string[] } & Info>;
   doPublish?: () => Promise<Result>;
   backup?: () => Promise<unknown>;
+  getDeploy?: () => Promise<DeployStatus>;
+  pollMs?: number;
 }) {
   const { leave, notify, dirty } = useAdminStatus();
   const [pending, setPending] = useState<number | null>(null);
   const [codespace, setCodespace] = useState(false);
+  const [example, setExample] = useState<string[]>([]);
+  const [info, setInfo] = useState<Info | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tracking, setTracking] = useState<Tracking | null>(null);
 
   const refresh = useCallback(() => {
     getState().then((s) => {
       setPending(s.pending);
       setCodespace(s.codespace);
+      setExample(s.example ?? []);
     }, () => undefined);
   }, [getState]);
+
+  // Depois do envio, acompanha o GitHub Actions até o site estar no ar (ou dizer por que não está).
+  const track = useCallback(() => {
+    const started = Date.now();
+    let unknown = 0;
+    setTracking({ state: "running", stage: "Esperando o GitHub começar", reason: null, url: null });
+    const tick = async () => {
+      const d = await getDeploy().catch(() => null);
+      unknown = d?.state ? 0 : unknown + 1;
+      if (unknown >= UNKNOWN_LIMIT) return setTracking({ state: null, stage: null, reason: null, url: null });
+      if (d?.state) setTracking(d);
+      if (d?.state && d.state !== "running") return;
+      if (Date.now() - started > POLL_LIMIT_MS) return setTracking("slow");
+      setTimeout(() => void tick(), pollMs);
+    };
+    setTimeout(() => void tick(), pollMs);
+  }, [getDeploy, pollMs]);
 
   // Atualiza ao abrir, depois de cada salvamento (dirty volta a false), ao voltar para a aba e a cada 30 s.
   useEffect(() => {
@@ -98,22 +130,21 @@ export default function PublishButton({
     return () => clearInterval(id);
   }, [codespace, hasChanges, backup, notify]);
 
-  async function run() {
+  async function run(confirmed = false) {
+    if (example.length && !confirmed) return setConfirming(true);
+    setConfirming(false);
     setBusy(true);
     setError(null);
+    setTracking(null);
     try {
       if (leave && !(await leave())) {
         setError(failureText("saving", false));
         return;
       }
       const r = await doPublish();
-      if (r.ok) {
-        const site = r.siteUrl;
-        notify(
-          "Publicado! O site atualiza em 1–2 minutos. Se não mudar em 5 minutos, confira no GitHub: Settings → Pages → Source: GitHub Actions.",
-          site ? { label: "Abrir meu site", run: () => window.open(site, "_blank", "noopener") } : undefined,
-        );
-      } else setError(failureText(r.reason, r.codespace));
+      setInfo({ siteUrl: r.siteUrl, actionsUrl: r.actionsUrl, codespace: r.codespace });
+      if (r.ok) track();
+      else setError(failureText(r.reason, r.codespace));
     } catch {
       setError(failureText("error", false));
     } finally {
@@ -127,6 +158,7 @@ export default function PublishButton({
     <div className="relative">
       <button
         type="button"
+        id="publicar"
         onClick={() => void run()}
         disabled={busy || count === 0}
         aria-label={busy ? "Publicando…" : `Publicar (${count} ${count === 1 ? "mudança" : "mudanças"})`}
@@ -135,6 +167,19 @@ export default function PublishButton({
         {busy ? "Publicando…" : "Publicar"}
         {!busy && count > 0 && <span className="ml-2 rounded-full bg-white/20 px-1.5 text-xs">{count}</span>}
       </button>
+      {confirming && (
+        <div role="alertdialog" aria-labelledby="publicar-exemplo" className="card absolute right-0 top-12 z-40 w-80 !p-3 text-sm">
+          <p id="publicar-exemplo" className="font-medium">Ainda é do exemplo e vai aparecer no seu site:</p>
+          <ul className="my-2 list-disc pl-5 text-[var(--muted)]">
+            {example.map((e) => <li key={e}>{e}</li>)}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setConfirming(false)} className="btn btn-primary">Voltar e revisar</button>
+            <button type="button" onClick={() => void run(true)} className="btn">Publicar mesmo assim</button>
+          </div>
+        </div>
+      )}
+      {tracking && <DeployPanel tracking={tracking} info={info} onClose={() => setTracking(null)} />}
       {error && (
         <div className="card absolute right-0 top-12 z-40 w-72 !p-3 text-sm">
           <p role="alert">{error}</p>
@@ -142,5 +187,32 @@ export default function PublishButton({
         </div>
       )}
     </div>
+  );
+}
+
+// Onde a publicação está no GitHub, em português, com o próximo passo quando não deu certo.
+function DeployPanel({ tracking, info, onClose }: { tracking: Tracking; info: Info | null; onClose: () => void }) {
+  const d = tracking === "slow" ? null : tracking;
+  const actions = info?.actionsUrl ?? null;
+  const broken = d?.state === "pages-off" || d?.state === "failed";
+  const fixUrl = d?.state === "pages-off" ? actions?.replace(/\/actions$/, "/settings/pages") : d?.url;
+  const watchUrl = d?.url ?? actions;
+  let text = "Enviado. Não deu para acompanhar daqui: o site atualiza em 1–2 minutos, e o andamento fica no GitHub.";
+  if (tracking === "slow") text = "Está demorando mais que o normal. Veja o andamento no GitHub.";
+  else if (d?.state === "running") text = `⏳ Publicando: ${d.stage ?? "no GitHub"}… Leva 1 a 2 minutos; pode continuar editando.`;
+  else if (d?.state === "success") text = "✓ Seu site está no ar. Se ainda aparecer a versão antiga, recarregue a página em 1 minuto.";
+  else if (broken) text = d?.reason ?? "";
+  return (
+    <section aria-label="Andamento da publicação" aria-live="polite" className="card absolute right-0 top-12 z-40 w-80 !p-3 text-sm">
+      <p>{text}</p>
+      <div className="mt-2 flex flex-wrap gap-3">
+        {d?.state === "success" && info?.siteUrl && (
+          <a href={info.siteUrl} target="_blank" rel="noopener" className="font-medium underline">Abrir meu site ↗</a>
+        )}
+        {broken && fixUrl && <a href={fixUrl} target="_blank" rel="noopener" className="font-medium underline">Resolver no GitHub ↗</a>}
+        {!broken && d?.state !== "success" && watchUrl && <a href={watchUrl} target="_blank" rel="noopener" className="underline">Ver no GitHub ↗</a>}
+        <button type="button" onClick={onClose} className="underline">Fechar</button>
+      </div>
+    </section>
   );
 }

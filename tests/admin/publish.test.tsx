@@ -3,12 +3,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdminStatusProvider, useAdminStatus } from "@/components/admin/AdminStatus";
 import PublishButton, { CONTENT_CHANGED } from "@/components/admin/PublishButton";
 import Toast from "@/components/admin/Toast";
+import type { DeployStatus } from "@/lib/deploy";
 
-vi.mock("@/app/(admin)/admin/actions", () => ({ publishState: vi.fn(), publishNow: vi.fn(), backupDraft: vi.fn() }));
+vi.mock("@/app/(admin)/admin/actions", () => ({ publishState: vi.fn(), publishNow: vi.fn(), backupDraft: vi.fn(), deployState: vi.fn() }));
 afterEach(cleanup);
 
 const info = { siteUrl: "https://ana.github.io/", actionsUrl: "https://github.com/ana/ana.github.io/actions", codespace: false };
-const state = (pending: number) => vi.fn(async () => ({ pending, ...info }));
+const state = (pending: number, example: string[] = []) => vi.fn(async () => ({ pending, example, ...info }));
+const deploy = (...states: DeployStatus[]) => {
+  const f = vi.fn(async () => states[0]);
+  states.slice(1).forEach((s) => f.mockResolvedValueOnce(states[0]).mockResolvedValue(s));
+  return f;
+};
+const RUN = "https://github.com/ana/ana.github.io/actions/runs/9";
 
 function Leave({ fn }: { fn: () => Promise<boolean> }) {
   const { setLeave } = useAdminStatus();
@@ -35,15 +42,61 @@ describe("botão Publicar", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: /Publicar/ }).hasAttribute("disabled")).toBe(true));
   });
 
-  it("grava a edição aberta antes de publicar e avisa quando deu certo", async () => {
+  it("grava a edição aberta antes de publicar e acompanha até o site estar no ar", async () => {
     const order: string[] = [];
     const leave = vi.fn(async () => (order.push("salvou"), true));
     const doPublish = vi.fn(async () => (order.push("publicou"), { ok: true as const, files: 3, ...info }));
-    ui({ getState: state(3), doPublish }, leave);
+    const getDeploy = deploy(
+      { state: "running", stage: "Montando o site", reason: null, url: RUN },
+      { state: "success", stage: null, reason: null, url: RUN },
+    );
+    ui({ getState: state(3), doPublish, getDeploy, pollMs: 10 }, leave);
     fireEvent.click(await screen.findByRole("button", { name: /Publicar.*3/ }));
-    await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/Publicado!.*1–2 minutos.*Settings → Pages/));
+    const panel = await screen.findByRole("region", { name: "Andamento da publicação" });
+    await waitFor(() => expect(panel.textContent).toMatch(/Montando o site/));
+    await waitFor(() => expect(panel.textContent).toMatch(/no ar/));
     expect(order).toEqual(["salvou", "publicou"]);
-    expect(screen.getByRole("button", { name: "Abrir meu site" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Abrir meu site/ }).getAttribute("href")).toBe(info.siteUrl);
+  });
+
+  it.each([
+    ["pages-off", "Falta ligar o GitHub Pages: Settings → Pages", /Settings → Pages/, "https://github.com/ana/ana.github.io/settings/pages"],
+    ["failed", "O conteúdo tem um erro.", /conteúdo tem um erro/, RUN],
+  ] as const)("publicação %s no GitHub: mostra o motivo e onde resolver", async (st, reason, text, href) => {
+    const getDeploy = deploy({ state: st, stage: null, reason, url: RUN });
+    ui({ getState: state(1), doPublish: vi.fn(async () => ({ ok: true as const, files: 1, ...info })), getDeploy, pollMs: 10 });
+    fireEvent.click(await screen.findByRole("button", { name: /Publicar.*1/ }));
+    const panel = await screen.findByRole("region", { name: "Andamento da publicação" });
+    await waitFor(() => expect(panel.textContent).toMatch(text));
+    expect(screen.getByRole("link", { name: /Resolver no GitHub/ }).getAttribute("href")).toBe(href);
+  });
+
+  it("sem como consultar o GitHub: diz onde acompanhar, sem ficar girando", async () => {
+    const getDeploy = deploy({ state: null, stage: null, reason: null, url: null });
+    ui({ getState: state(1), doPublish: vi.fn(async () => ({ ok: true as const, files: 1, ...info })), getDeploy, pollMs: 10 });
+    fireEvent.click(await screen.findByRole("button", { name: /Publicar.*1/ }));
+    const panel = await screen.findByRole("region", { name: "Andamento da publicação" });
+    await waitFor(() => expect(panel.textContent).toMatch(/Não deu para acompanhar daqui/));
+    expect(screen.getByRole("link", { name: /Ver no GitHub/ }).getAttribute("href")).toBe(info.actionsUrl);
+  });
+
+  it("conteúdo do exemplo: avisa antes e deixa publicar mesmo assim", async () => {
+    const doPublish = vi.fn(async () => ({ ok: true as const, files: 1, ...info }));
+    ui({ getState: state(1, ["projeto “Bot de pedidos”"]), doPublish, getDeploy: deploy({ state: null, stage: null, reason: null, url: null }) });
+    fireEvent.click(await screen.findByRole("button", { name: /Publicar.*1/ }));
+    expect((await screen.findByRole("alertdialog")).textContent).toMatch(/Bot de pedidos/);
+    expect(doPublish).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Publicar mesmo assim" }));
+    await waitFor(() => expect(doPublish).toHaveBeenCalled());
+  });
+
+  it("conteúdo do exemplo: Voltar não publica", async () => {
+    const doPublish = vi.fn();
+    ui({ getState: state(1, ["nome do perfil (Brian Exemplo)"]), doPublish });
+    fireEvent.click(await screen.findByRole("button", { name: /Publicar.*1/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Voltar e revisar" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(doPublish).not.toHaveBeenCalled();
   });
 
   it("edição aberta com erro: não publica e explica", async () => {
@@ -73,7 +126,7 @@ describe("botão Publicar", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const backup = vi.fn(async () => "saved" as const);
-      ui({ getState: vi.fn(async () => ({ pending: 2, ...info, codespace: true })), doPublish: vi.fn(), backup });
+      ui({ getState: vi.fn(async () => ({ pending: 2, example: [], ...info, codespace: true })), doPublish: vi.fn(), backup });
       await screen.findByRole("button", { name: /Publicar.*2/ });
       await act(async () => void vi.advanceTimersByTime(10 * 60_000));
       expect(backup).toHaveBeenCalledTimes(1);
@@ -92,7 +145,7 @@ describe("botão Publicar", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const backup = vi.fn(async () => "error" as const);
-      ui({ getState: vi.fn(async () => ({ pending: 2, ...info, codespace: true })), doPublish: vi.fn(), backup });
+      ui({ getState: vi.fn(async () => ({ pending: 2, example: [], ...info, codespace: true })), doPublish: vi.fn(), backup });
       await screen.findByRole("button", { name: /Publicar.*2/ });
       for (let i = 0; i < 3; i++) await act(async () => void vi.advanceTimersByTime(10 * 60_000));
       expect(backup).toHaveBeenCalledTimes(3);
@@ -103,11 +156,11 @@ describe("botão Publicar", () => {
   });
 
   it("atualiza o contador na hora quando outra tela muda o conteúdo (ex.: importar)", async () => {
-    const getState = vi.fn(async () => ({ pending: 0, ...info }));
+    const getState = vi.fn(async () => ({ pending: 0, example: [] as string[], ...info }));
     ui({ getState, doPublish: vi.fn() });
     await waitFor(() => expect(getState).toHaveBeenCalled());
     const calls = getState.mock.calls.length;
-    getState.mockResolvedValue({ pending: 7, ...info });
+    getState.mockResolvedValue({ pending: 7, example: [], ...info });
     act(() => void window.dispatchEvent(new Event(CONTENT_CHANGED)));
     await waitFor(() => expect(getState.mock.calls.length).toBeGreaterThan(calls));
     expect(await screen.findByRole("button", { name: /Publicar.*7/ })).toBeTruthy();
