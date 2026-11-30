@@ -50,4 +50,9 @@ describe("painel só atende no próprio computador", () => {
     const { readFileSync } = await import("node:fs");
     expect(readFileSync("scripts/painel.mjs", "utf8")).toMatch(/"-H",\s*"127\.0\.0\.1"/);
   });
+
+  it("o script do painel é JavaScript válido (ele não é importado por nenhum teste)", async () => {
+    const { execFileSync } = await import("node:child_process");
+    expect(() => execFileSync(process.execPath, ["--check", "scripts/painel.mjs"], { stdio: "pipe" })).not.toThrow();
+  });
 });

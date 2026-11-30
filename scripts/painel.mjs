@@ -47,8 +47,7 @@ function readyBox(env = process.env, p = port) {
   ].filter(Boolean);
   const w = Math.max(...lines.map((l) => l.length));
   const bar = "─".repeat(w + 2);
-  return ["", `┌${bar}┐`, ...lines.map((l) => `│ ${l.padEnd(w)} │`), `└${bar}┘`, ""].join("
-");
+  return ["", `┌${bar}┐`, ...lines.map((l) => `│ ${l.padEnd(w)} │`), `└${bar}┘`, ""].join("\n");
 }
 
 void warm().then(() => console.log(readyBox()));
