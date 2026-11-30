@@ -11,12 +11,33 @@ import { pick, toLevel } from "@/lib/localize";
 import { resolveSkillIcon } from "@/lib/skillIcons";
 import { ORDER, table, type Kind } from "@/lib/tables";
 
-const SECTIONS: Record<string, { kind: Kind; title: string }> = {
-  projetos: { kind: "project", title: "Projetos" },
-  experiencias: { kind: "experience", title: "Experiências" },
-  competencias: { kind: "skill", title: "Competências" },
-  formacao: { kind: "education", title: "Formação" },
-  idiomas: { kind: "language", title: "Idiomas" },
+// intro: para que serve a seção, com um exemplo do que funciona bem, para quem nunca montou um portfólio.
+const SECTIONS: Record<string, { kind: Kind; title: string; intro: string }> = {
+  projetos: {
+    kind: "project",
+    title: "Projetos",
+    intro: "O que você construiu: trabalho, curso, faculdade ou estudo por conta própria. 2 a 4 bem descritos valem mais que 10: diga o problema, o que você fez e com quais tecnologias, e ponha o link do código ou da demo.",
+  },
+  experiencias: {
+    kind: "experience",
+    title: "Experiências",
+    intro: "Onde você trabalhou. Estágio, freela, monitoria e trabalho voluntário contam. Em cada uma, 2 ou 3 frases do que você fez e do resultado (ex.: “Reduzi o tempo do relatório de 2 horas para 5 minutos”).",
+  },
+  competencias: {
+    kind: "skill",
+    title: "Competências",
+    intro: "Linguagens, ferramentas e habilidades, agrupadas (ex.: Linguagens, Front-end, Banco de dados). Prefira as que você usou de verdade num projeto; o ícone aparece sozinho.",
+  },
+  formacao: {
+    kind: "education",
+    title: "Formação",
+    intro: "Faculdade, técnico, bootcamp e cursos relevantes. Em andamento também conta: use o período “2024 – atual”.",
+  },
+  idiomas: {
+    kind: "language",
+    title: "Idiomas",
+    intro: "Os idiomas que você fala e o nível em cada um. Vai para o site e para o currículo em PDF.",
+  },
 };
 
 type Props = {
@@ -30,7 +51,7 @@ export default async function SectionPage({ params, searchParams }: Props) {
   const config = SECTIONS[section];
   if (!config) notFound();
 
-  const { kind, title } = config;
+  const { kind, title, intro } = config;
   const base = `/admin/${section}`;
   const rows = await table(kind).findMany({ orderBy: ORDER });
   const editing = editar ? rows.find((r) => r.id === Number(editar)) : undefined;
@@ -56,6 +77,11 @@ export default async function SectionPage({ params, searchParams }: Props) {
           <Link href={`${base}?novo=1`} className="btn btn-primary">+ Novo</Link>
         )}
       </div>
+      {!open && (
+        <p className="max-w-prose text-sm text-[var(--muted)]">
+          {intro} Itens do exemplo (do Brian) você apaga ou esconde com os botões ao lado de cada um.
+        </p>
+      )}
 
       {open ? (
         // key: trocar de item recria o formulário com os valores certos
