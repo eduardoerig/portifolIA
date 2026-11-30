@@ -87,6 +87,9 @@ export async function unpushedCommits(cwd = process.cwd()): Promise<number> {
   return 0;
 }
 
+// Commit atual: o painel compara com o da última execução no GitHub para saber se ela já é a desta publicação.
+export const headSha = (cwd = process.cwd()) => git(cwd, ["rev-parse", "HEAD"]).then((r) => r.stdout.trim() || null, () => null);
+
 const currentBranch = (cwd: string) =>
   git(cwd, ["symbolic-ref", "--short", "-q", "HEAD"]).then((r) => r.stdout.trim() || null, () => null);
 
