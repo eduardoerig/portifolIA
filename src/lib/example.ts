@@ -9,5 +9,3 @@ export const EXAMPLE = {
   companies: ["Empresa Exemplo", "Agência Modelo"],
   schools: ["Faculdade Exemplo"],
 };
-
-export const isExampleContent = (profileName: string) => profileName.trim() === EXAMPLE_NAME;

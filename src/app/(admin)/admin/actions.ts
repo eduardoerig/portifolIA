@@ -306,8 +306,14 @@ export async function deployState(): Promise<DeployStatus> {
   await requirePainel();
   const [{ repo }, { ahead }, sha] = await Promise.all([siteInfo(), countPending(), headSha()]);
   if (!repo) return { state: null, stage: null, reason: null, url: null };
-  return deployStatus(repo, { sha: ahead ? undefined : (sha ?? undefined), token: process.env.GITHUB_TOKEN });
+  // A lista de progresso consulta a cada foco na aba: guarda a resposta por 15 s (sem login o GitHub aceita 60 por hora).
+  const key = `${repo}@${ahead ? "" : sha}`;
+  if (deployCache?.key === key && Date.now() - deployCache.at < 15_000) return deployCache.value;
+  const value = await deployStatus(repo, { sha: ahead ? undefined : (sha ?? undefined), token: process.env.GITHUB_TOKEN });
+  deployCache = { key, at: Date.now(), value };
+  return value;
 }
+let deployCache: { key: string; at: number; value: DeployStatus } | null = null;
 
 // A lista "Seu progresso": conteúdo, git e, se pedido, a última publicação (consulta ao GitHub).
 export async function progressSteps(withDeploy = true): Promise<Step[]> {

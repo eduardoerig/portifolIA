@@ -9,7 +9,7 @@ import Sidebar from "@/components/admin/Sidebar";
 import TagInput from "@/components/admin/TagInput";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin/projetos", useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/app/(admin)/admin/actions", () => ({ deleteItem: vi.fn(), move: vi.fn(), toggleVisible: vi.fn(), publishState: vi.fn(async () => ({ pending: 0, siteUrl: null, actionsUrl: null, codespace: false })), publishNow: vi.fn(), backupDraft: vi.fn() }));
+vi.mock("@/app/(admin)/admin/actions", () => ({ deleteItem: vi.fn(), move: vi.fn(), toggleVisible: vi.fn(), publishState: vi.fn(async () => ({ pending: 0, siteUrl: null, actionsUrl: null, codespace: false })), publishNow: vi.fn(), backupDraft: vi.fn(), deployState: vi.fn() }));
 afterEach(cleanup);
 
 const counts = { projetos: 4, experiencias: 2, competencias: 9, formacao: 1, idiomas: 2 };

@@ -1,9 +1,6 @@
-import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DemoBar from "@/components/DemoBar";
-import GettingStarted from "@/components/admin/GettingStarted";
-import { EXAMPLE_NAME, isExampleContent } from "@/lib/example";
 import { ACCENTS, FONTS } from "@/lib/themes";
 
 afterEach(() => {
@@ -34,23 +31,6 @@ describe("faixa da demo", () => {
     vi.stubEnv("NEXT_PUBLIC_DEMO", "1");
     render(<DemoBar locale="en" theme={{ accent: "azul", font: "moderna" }} />);
     expect(screen.getByRole("link", { name: /Create yours/ })).toBeTruthy();
-  });
-});
-
-describe("primeiros passos no painel", () => {
-  it("reconhece o conteúdo de exemplo pelo nome do perfil (o mesmo do conteudo.json)", () => {
-    const content = JSON.parse(readFileSync("tests/fixtures/conteudo-exemplo.json", "utf8"));
-    expect(content.profile.name).toBe(EXAMPLE_NAME);
-    expect(isExampleContent(EXAMPLE_NAME)).toBe(true);
-    expect(isExampleContent("Bia Teste")).toBe(false);
-  });
-
-  it("mostra os passos com links para cada tela", () => {
-    render(<GettingStarted />);
-    expect(screen.getByRole("heading", { name: /Comece por aqui/ })).toBeTruthy();
-    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/admin/importar", "/admin", "/admin/aparencia"]);
-    expect(screen.getByText(/Publicar/)).toBeTruthy();
   });
 });
 
