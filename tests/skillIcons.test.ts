@@ -72,6 +72,16 @@ describe("ícone de competência: sempre existe", () => {
     expect(g("Segurança da informação")).toBe("shield");
   });
 
+  it("atividade com nome igual ao de um produto fica com o ícone do assunto, não com o logo", () => {
+    expect(resolveSkillIcon("Help desk")).toEqual({ kind: "generic", icon: "headset" });
+    expect(resolveSkillIcon("Helpdesk")).toEqual({ kind: "generic", icon: "headset" });
+  });
+
+  it("formatação e instalação também em inglês", () => {
+    expect(resolveSkillIcon("OS formatting & installation")).toEqual({ kind: "generic", icon: "disk" });
+    expect(resolveSkillIcon("Software installation")).toEqual({ kind: "generic", icon: "disk" });
+  });
+
   it("nada reconhecido: iniciais num selo (nunca fica sem ícone)", () => {
     expect(resolveSkillIcon("Xyzabc Qwerty")).toEqual({ kind: "monogram", text: "XQ" });
     expect(resolveSkillIcon("Zzzk")).toEqual({ kind: "monogram", text: "ZZ" });

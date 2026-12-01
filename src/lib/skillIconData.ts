@@ -62,7 +62,7 @@ const KEYWORDS: [RegExp, GenericIcon][] = [
   [/\b(hardware|manutenc\w*|maintenance|reparo|repair)\b/, "wrench"],
   [/\b(suporte|support|help ?desk|atendimento|customer)\b/, "headset"],
   [/\b(impressoras?|printers?|perifericos?)\b/, "printer"],
-  [/\b(formatac\w*|instalac\w*|backup)\b/, "disk"],
+  [/\b(formatac\w*|instalac\w*|formatting|install\w*|backup)\b/, "disk"],
   [/\b(lideranca|leadership|equipes?|teams?|teamwork|colaborac\w*|collaboration|mentor\w*|gestao de pessoas)\b/, "users"],
   [/\b(comunicac\w*|communication|negociac\w*|negotiation|oratoria|public speaking|relacionamento)\b/, "chat"],
   [/\b(dados|data|analytics|analise|analysis|bi|estatistica|statistics|metricas|metrics|dashboards?)\b/, "chart"],

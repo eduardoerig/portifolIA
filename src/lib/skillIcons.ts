@@ -40,9 +40,13 @@ function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+// Nomes de atividade que coincidem com o nome de um produto no simple-icons: ficam com o ícone do assunto.
+const NOT_BRANDS = new Set(["helpdesk"]);
+
 function findBrand(name: string): SimpleIcon | null {
   const all = brands();
   const k = key(name);
+  if (NOT_BRANDS.has(k)) return null;
   // Exato, sinônimo e sem número de versão no fim ("Python 3", "Angular 17", "HTML5").
   const noVersion = key(name.replace(/\s*v?\d+(\.\d+)*\s*$/i, ""));
   for (const c of [k, SYNONYMS[k], noVersion, SYNONYMS[noVersion]]) {
