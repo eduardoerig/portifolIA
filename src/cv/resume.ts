@@ -84,6 +84,10 @@ export function cvFilename(fullName: string, locale: Locale, simple: boolean): s
 
 export const linkLabel = (url: string) => url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
 
+// Links do perfil que existem (os dois são opcionais), na ordem do currículo.
+export const profileLinks = (p: { githubUrl: string | null; linkedinUrl: string | null }) =>
+  ([["linkedin", p.linkedinUrl], ["github", p.githubUrl]] as const).flatMap(([kind, href]) => (href ? [{ kind, text: linkLabel(href), href }] : []));
+
 // O PDF só quebra linha em espaço; link longo ganha uma quebra depois da última "/" que cabe em `max`.
 export function wrapLink(label: string, max: number): string {
   if (label.length <= max) return label;

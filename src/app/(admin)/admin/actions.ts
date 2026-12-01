@@ -267,7 +267,8 @@ export async function checkLinks(): Promise<LinkCheck[]> {
     db.project.findMany({ orderBy: ORDER, select: { title: true, url: true } }),
   ]);
   const targets = [
-    ...(profile ? [{ label: "GitHub", url: profile.githubUrl }, { label: "LinkedIn", url: profile.linkedinUrl }] : []),
+    ...(profile?.githubUrl ? [{ label: "GitHub", url: profile.githubUrl }] : []),
+    ...(profile?.linkedinUrl ? [{ label: "LinkedIn", url: profile.linkedinUrl }] : []),
     ...projects.flatMap((p) => (p.url ? [{ label: p.title, url: p.url }] : [])),
   ].filter((t, i, all) => all.findIndex((o) => o.url === t.url) === i);
   return Promise.all(targets.map(async (t) => ({ ...t, ...(await probe(t.url)) })));

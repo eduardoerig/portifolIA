@@ -53,12 +53,16 @@ export default function Hero({ profile, dict }: { profile: Profile; dict: Dictio
 
       <div className="hero-fade flex flex-wrap justify-center gap-3" style={delay(760)}>
         <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${dict.hero.cvHref}`} download className="btn btn-primary">{dict.hero.downloadCv}</a>
-        <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" className="btn gap-2">
-          <GithubIcon size={18} /> GitHub
-        </a>
-        <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" className="btn gap-2">
-          <LinkedinIcon size={18} /> LinkedIn
-        </a>
+        {profile.githubUrl && (
+          <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" className="btn gap-2">
+            <GithubIcon size={18} /> GitHub
+          </a>
+        )}
+        {profile.linkedinUrl && (
+          <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" className="btn gap-2">
+            <LinkedinIcon size={18} /> LinkedIn
+          </a>
+        )}
       </div>
 
       <a href="#projetos" className="hero-fade mt-4 font-mono text-xs text-muted" style={delay(840)}>{dict.hero.scrollHint}</a>

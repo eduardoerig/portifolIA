@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import Contact from "@/components/sections/Contact";
 import Hero from "@/components/sections/Hero";
 import { fixturePortfolio } from "./helpers/fixture";
 import { getDictionary } from "@/i18n/dictionary";
@@ -29,5 +30,19 @@ describe("Hero", () => {
     const img = container.querySelector("img")!;
     expect(img.getAttribute("src")).toContain("/_next/image?url=https%3A%2F%2Fpub.test%2Fa.jpg");
     expect(img.getAttribute("srcset")).toContain("w=384");
+  });
+
+  it("sem GitHub nem LinkedIn, os botões somem (no topo e no contato); o e-mail fica", () => {
+    cleanup(); // os testes acima deixam o Hero na tela
+    const none = { ...profile, githubUrl: null, linkedinUrl: null };
+    render(<Hero profile={none} dict={dict} />);
+    render(<Contact profile={none} dict={dict} />);
+    expect(screen.queryByRole("link", { name: /GitHub/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /LinkedIn/ })).toBeNull();
+    expect(screen.getByRole("link", { name: new RegExp(dict.contact.email) })).toBeTruthy();
+    cleanup();
+    render(<Contact profile={{ ...profile, githubUrl: null }} dict={dict} />);
+    expect(screen.getByRole("link", { name: /LinkedIn/ })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /GitHub/ })).toBeNull();
   });
 });

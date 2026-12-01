@@ -11,7 +11,7 @@ currículo (PDF, texto ou LinkedIn) para colar: isso poupa a maior parte das per
 
 1. **Quem é você?** Nome como quer aparecer, cargo ou área que busca, cidade.
 2. **Resumo:** em duas ou três frases, o que você faz e o que procura. Ajude a reescrever com clareza, sem exagero.
-3. **Contato:** e-mail, link do GitHub, link do LinkedIn. Telefone só se ela quiser no PDF (nunca vai para o site).
+3. **Contato:** e-mail e, se tiver, link do GitHub e do LinkedIn (sem o link, use `null`: o botão some). Telefone só se ela quiser no PDF (nunca vai para o site).
 4. **Experiências** (da mais recente para a mais antiga): cargo, empresa, cidade, período, se é o emprego atual e de
    2 a 4 realizações, cada uma começando por um verbo e, se possível, com um número ("Reduzi… em 40%").
 5. **Projetos:** título, o problema e o que foi feito em uma ou duas frases, tecnologias, link e um resultado em número.

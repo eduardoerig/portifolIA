@@ -6,8 +6,8 @@ export type Profile = {
   summary: string;
   openToWork: boolean;
   email: string;
-  githubUrl: string;
-  linkedinUrl: string;
+  githubUrl: string | null;
+  linkedinUrl: string | null;
   photoPath: string | null;
 };
 

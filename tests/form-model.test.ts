@@ -58,3 +58,10 @@ describe("esquema gerado do modelo", () => {
     expect("data" in l && [l.data.proficiency, l.data.visible]).toEqual([4, true]);
   });
 });
+
+describe("perfil sem GitHub ou LinkedIn", () => {
+  it("salva com os links vazios (nem todo mundo tem os dois)", () => {
+    const p = parseForm(schemaFor("profile"), fd({ name: "N", role: "R", summary: "S", email: "a@b.co", githubUrl: "", linkedinUrl: "" }));
+    expect("data" in p && p.data).toMatchObject({ githubUrl: null, linkedinUrl: null });
+  });
+});

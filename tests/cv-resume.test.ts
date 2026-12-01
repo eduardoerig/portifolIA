@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixturePortfolio } from "./helpers/fixture";
-import { buildResume, cvFilename, groupSkills, initials, linkLabel, parseBold, splitName, wrapLink, type CvExtras } from "@/cv/resume";
+import { buildResume, profileLinks, cvFilename, groupSkills, initials, linkLabel, parseBold, splitName, wrapLink, type CvExtras } from "@/cv/resume";
 
 const NONE: CvExtras = { fullName: null, location: null, phone: null, closing: null, languages: [] };
 
@@ -94,5 +94,13 @@ describe("wrapLink", () => {
     );
     expect(wrapLink("exemplo.com/" + "a".repeat(50), 40)).toBe("exemplo.com/\n" + "a".repeat(50));
     expect(wrapLink("a".repeat(50), 40)).toBe("a".repeat(50)); // sem / não tem onde quebrar
+  });
+});
+
+describe("links do currículo", () => {
+  it("só os que existem, LinkedIn antes do GitHub", () => {
+    expect(profileLinks({ githubUrl: "https://github.com/bia", linkedinUrl: null })).toEqual([{ kind: "github", text: "github.com/bia", href: "https://github.com/bia" }]);
+    expect(profileLinks({ githubUrl: null, linkedinUrl: null })).toEqual([]);
+    expect(profileLinks({ githubUrl: "https://github.com/b", linkedinUrl: "https://linkedin.com/in/b" }).map((l) => l.kind)).toEqual(["linkedin", "github"]);
   });
 });

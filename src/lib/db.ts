@@ -35,8 +35,9 @@ const schema = z.object({
     summaryEn: optText,
     openToWork: z.boolean().default(true),
     email: text,
-    githubUrl: text,
-    linkedinUrl: text,
+    // Opcionais: nem todo mundo tem GitHub ou LinkedIn; sem o link, o botão some do site e do currículo.
+    githubUrl: optText,
+    linkedinUrl: optText,
     photoPath: optText,
     fullName: optText,
     location: optText,

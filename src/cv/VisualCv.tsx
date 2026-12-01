@@ -1,7 +1,7 @@
 // Modelo visual: barra lateral escura (na cor do tema) + coluna principal.
 import { Circle, Document, Link, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import type { Dictionary } from "@/i18n/dictionary";
-import { linkLabel, wrapLink, type Resume, type Segment } from "./resume";
+import { linkLabel, profileLinks, wrapLink, type Resume, type Segment } from "./resume";
 
 const INK = "#111111";
 const SIDE_W = 196;
@@ -102,8 +102,7 @@ export default function VisualCv({ resume, dict }: { resume: Resume; dict: Dicti
     cv.location && { icon: ICONS.location, text: cv.location },
     cv.phone && { icon: ICONS.phone, text: cv.phone },
     { icon: ICONS.email, text: profile.email, href: `mailto:${profile.email}` },
-    { icon: ICONS.linkedin, text: linkLabel(profile.linkedinUrl), href: profile.linkedinUrl },
-    { icon: ICONS.github, text: linkLabel(profile.githubUrl), href: profile.githubUrl },
+    ...profileLinks(profile).map((l) => ({ ...l, icon: ICONS[l.kind] })),
   ].filter(Boolean) as { icon: string; text: string; href?: string }[];
 
   return (

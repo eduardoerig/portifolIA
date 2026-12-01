@@ -1,7 +1,7 @@
 // Modelo simples para portais de vaga (ATS): uma coluna, Helvetica, nada de enfeite.
 import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Dictionary } from "@/i18n/dictionary";
-import { linkLabel, type Resume } from "./resume";
+import { linkLabel, profileLinks, type Resume } from "./resume";
 
 const s = StyleSheet.create({
   page: { fontFamily: "Helvetica", fontSize: 9, lineHeight: 1.35, color: "#111111", paddingHorizontal: 40, paddingVertical: 34 },
@@ -44,8 +44,7 @@ export default function SimpleCv({ resume, dict }: { resume: Resume; dict: Dicti
     ...(cv.location ? [{ text: cv.location }] : []),
     ...(cv.phone ? [{ text: cv.phone }] : []),
     { text: profile.email, href: `mailto:${profile.email}` },
-    { text: linkLabel(profile.linkedinUrl), href: profile.linkedinUrl },
-    { text: linkLabel(profile.githubUrl), href: profile.githubUrl },
+    ...profileLinks(profile),
   ];
 
   return (

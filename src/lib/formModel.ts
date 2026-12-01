@@ -54,8 +54,8 @@ export const FORMS: Record<EditorKind, Section[]> = {
       title: "Contato",
       fields: [
         { name: "email", label: "E-mail", type: "email", required: true, max: 120, placeholder: "voce@exemplo.com" },
-        { name: "githubUrl", label: "Link do GitHub", type: "url", required: true, max: 300, placeholder: "https://github.com/usuario" },
-        { name: "linkedinUrl", label: "Link do LinkedIn", type: "url", required: true, max: 300, placeholder: "https://www.linkedin.com/in/usuario" },
+        { name: "githubUrl", label: "Link do GitHub", type: "url", max: 300, placeholder: "https://github.com/usuario" },
+        { name: "linkedinUrl", label: "Link do LinkedIn", type: "url", max: 300, placeholder: "https://www.linkedin.com/in/usuario" },
       ],
     },
     { title: "Foto", fields: [{ name: "photo", label: "Foto", type: "image", hint: "JPG, PNG ou WebP. Fotos grandes são reduzidas automaticamente." }] },
